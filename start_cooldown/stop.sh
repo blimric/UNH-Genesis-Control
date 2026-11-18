@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Stop the Genesis live system on this laptop and copy the night's data to
-# Windows (a copy: WSL keeps the originals; nothing is ever deleted).
+# Stop the Genesis live system and copy the data to Windows (a copy: WSL
+# keeps the originals; nothing is ever deleted).
 #
 #   stop.sh                      # microwaves, Phoebus, fitter, magnet, trend history, archiver, cryo
 #   stop.sh --cryo-readonly-kill # if Utsav's cryo stop refuses because the cold-board output is ON:
 #                                # stop the read-only cryo IOCs directly (Genesis never writes the
 #                                # cold board, so its output is unchanged)
 #
-# PyNMR is left to you: close its window yourself (it may ask "Exit While
-# Running?", which only a person should answer).
+# PyNMR is NEVER stopped here (Ells, 2026-11-18): close its window yourself
+# when you want it stopped (it may ask "Exit While Running?", which only a
+# person should answer).  So Genesis can be stopped and restarted under a
+# running PyNMR: start.sh finds it running and leaves it alone.  Every
+# pattern below names a Genesis process only; tests/test_start_cooldown_scripts.py
+# checks that none of them reaches a running pynmr_main.py.
 set -uo pipefail
 
-ROOT="${GENESIS_ROOT:-$HOME/genesis-live}"
-VENV="${GENESIS_VENV:-$HOME/.venvs/genesis-p1}"
-ENV_FILE="$HOME/.genesis-live.env"
-[[ -f "$ENV_FILE" ]] && source "$ENV_FILE"
-export PATH="$VENV/bin:/usr/local/bin:/usr/bin:/bin"
-export CONDA_DEFAULT_ENV=genesis-p1 CONDA_PREFIX="$VENV"
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+genesis_env
 force_cryo=0
 [[ "${1:-}" == "--cryo-readonly-kill" ]] && force_cryo=1
 cd "$ROOT" || exit 1
@@ -46,7 +46,7 @@ quit_session genesis-magnet "master_ioc.py -s configs/magnet_physical/ips120"
 quit_session genesis-hist "trend_history -i trend_history"
 
 step "3. Master archiver (stopped properly, so it flushes)"
-python -m archive.master_service stop 2>&1 | tail -2
+"$PY" -m archive.master_service stop 2>&1 | tail -2
 
 step "4. Cryo stack"
 timeout 300 ./scripts/cryo_physical.sh stop 2>&1 | tail -4
@@ -65,14 +65,29 @@ if screen -ls | grep -q "genesis-cryo-"; then
     fi
 fi
 
-step "5. Copy the data to Windows (copy, never move)"
-dest="${DATA_COPY_DIR:-/mnt/c/Users/${WIN_USER:-$USER}}/Genesis_live_$(date +%F)"
-mkdir -p "$dest"
-cp -a "$HOME/genesis-live-local_data" "$dest/" 2>/dev/null
-cp -a "$ROOT/logs" "$dest/genesis-live-logs" 2>/dev/null
-cp -a "$ROOT/online_fitter/logs" "$dest/online_fitter-logs" 2>/dev/null
-echo "[COPIED] $(du -sh "$dest" | cut -f1) to $dest"
+step "5. Copy the data (copy, never move)"
+# DATA_COPY_DIR, else the Windows home folder (WSL); on plain Linux, set DATA_COPY_DIR
+copy_dir="${DATA_COPY_DIR:-}"
+if [[ -z "$copy_dir" ]] && command -v cmd.exe >/dev/null; then
+    win_home="$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')"
+    [[ -n "$win_home" ]] && copy_dir="$(wslpath -u "$win_home" 2>/dev/null)"
+fi
+data_root="$(genesis_data_root)"
+if [[ -z "$copy_dir" ]]; then
+    echo "[SKIP] set DATA_COPY_DIR in $ENV_FILE to copy the data ($data_root) somewhere else"
+else
+    dest="$copy_dir/Genesis_live_$(date +%F)"
+    mkdir -p "$dest"
+    [[ -n "$data_root" && -d "$data_root" ]] && cp -a "$data_root" "$dest/"
+    cp -a "$ROOT/logs" "$dest/genesis-logs" 2>/dev/null
+    cp -a "$ROOT/online_fitter/logs" "$dest/online_fitter-logs" 2>/dev/null
+    echo "[COPIED] $(du -sh "$dest" | cut -f1) to $dest (data: $data_root)"
+fi
 
 step "Left running"
-screen -ls | grep -E "genesis|ioc-manager|mw_" || echo "  no Genesis sessions"
-echo "PyNMR: close its window yourself (Windows)."
+genesis_sessions | sed 's/^/  /'
+genesis_sessions | grep -q . || echo "  no Genesis sessions"
+if pynmr_running; then
+    echo "PyNMR is still running, on purpose: close its window yourself when you want it stopped."
+    echo "To restart only Genesis, run start.sh now: it finds PyNMR running and leaves it alone."
+fi

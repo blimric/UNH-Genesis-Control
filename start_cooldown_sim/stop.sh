@@ -8,11 +8,7 @@
 # Touches only the simulation: never the live system's IOCs or Phoebus.
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [[ -z "${GENESIS_SIM_VENV:-}" ]]; then
-    if [[ -x "$HOME/.venvs/genesis-sim/bin/python" ]]; then GENESIS_SIM_VENV="$HOME/.venvs/genesis-sim"
-    else GENESIS_SIM_VENV="${GENESIS_VENV:-$HOME/.venvs/genesis-p1}"; fi
-fi
+source "$(dirname "${BASH_SOURCE[0]}")/../start_cooldown/common.sh"
 PY="$GENESIS_SIM_VENV/bin/python"
 cd "$ROOT" || exit 1
 session_up() { screen -ls 2>/dev/null | grep -qE "[0-9]+\.cooldown-sim[[:space:]]"; }

@@ -1,9 +1,13 @@
 # Starting the whole Genesis system by hand
 
-These are the steps that brought up the full live system on a Windows laptop
-(with WSL) on 2026-10-23 and 2026-10-24: cryo, the magnet supply,
-microwaves, NMR (PyNMR plus the online fitter), the trend history, the
-master archiver and Phoebus with the Panopticon.
+These are the steps that bring up the full live system by hand: cryo, the
+magnet supply, microwaves, NMR (PyNMR plus the online fitter), the trend
+history, the master archiver and Phoebus with the Panopticon. They were first
+worked out on a laptop on 2026-10-23 and 2026-10-24.
+
+They assume the lab's DAQ computer layout: two folders side by side in the
+home folder, `~/UNH-Genesis-Control` (Genesis) and `~/jlab_pynmr` (PyNMR,
+conda env `pynmr312`), with Genesis in the conda env `genesis-p1`.
 
 `start_cooldown/start.sh` does the same thing in one command (see
 `Cooldown-Quick-Start-Guide.md`). Use this file when that script doesn't
@@ -18,10 +22,10 @@ Windows.
   any other computer first. The serial servers (192.168.1.250, .251) and the
   Siglent supplies accept one connection per port. A port held elsewhere
   shows up as a connection that times out or is refused.
-- **Network.** The laptop is on the lab Wi-Fi as 192.168.1.x. For the NMR it
-  also needs a second address on 192.168.0.x with a **/24** mask (not /22:
+- **Network.** The computer is on the lab network as 192.168.1.x. For the
+  NMR it also needs an address on 192.168.0.x with a **/24** mask (not /22:
   that overlaps 192.168.1.x and breaks WSL's connections to the
-  instruments). In an **admin Windows PowerShell**:
+  instruments). On a Windows Wi-Fi adapter, in an **admin Windows PowerShell**:
   ```powershell
   New-NetIPAddress -InterfaceAlias "Wi-Fi" -IPAddress 192.168.0.232 -PrefixLength 24 -SkipAsSource $true
   ```
@@ -36,9 +40,8 @@ Windows.
 ```bash
 sudo apt-get update && sudo apt-get install -y git screen curl lsof openjdk-21-jre libgtk-3-0 python3-venv
 # a Linux-native clone: Utsav's .sh scripts fail from a Windows checkout (CRLF)
-git -c core.autocrlf=false clone -b elong https://github.com/ellie-long/UNH-Genesis-Control.git ~/genesis-live
-python3 -m venv ~/.venvs/genesis-p1              # Python 3.11+ (3.13 used here)
-~/.venvs/genesis-p1/bin/pip install -r ~/genesis-live/requirements.txt
+cd ~ && git -c core.autocrlf=false clone -b elong https://github.com/ellie-long/UNH-Genesis-Control.git
+cd ~/UNH-Genesis-Control && conda env create -f environment.yml   # conda env genesis-p1
 # Phoebus 5.0.5 for Linux, unpacked to ~/phoebus/product-5.0.5 (needs Java 21)
 ```
 
@@ -60,22 +63,22 @@ python3 -m venv ~/.venvs/genesis-p1              # Python 3.11+ (3.13 used here)
   ssh-copy-id -i ~/.ssh/genesis_mw_pi_ed25519.pub unhpoltarg@192.168.1.23
   ```
 
-**PyNMR (Windows).** A conda env `pynmr` with the jlab_pynmr checkout on its
-`unh` branch. To feed the Genesis fitter, set `enable: True` in its
-`unh/data_streamer.yaml` (host 127.0.0.1, port 8777).
+**PyNMR.** `~/jlab_pynmr`, on its `unh` branch, with its conda env
+`pynmr312` (Python 3.12 or newer; see its `unh/README.md`). To feed the
+Genesis fitter, its `unh/data_streamer.yaml` needs `enable: True` (host
+127.0.0.1, port 8777).
 
 ## 2. Every session: set up the terminal
 
 ```bash
-~/genesis-live/start_cooldown/update.sh   # only while Genesis is stopped (a plain git pull
-                                          # refuses: the two laptop-only edits below)
-cd ~/genesis-live
-export PATH=$HOME/.venvs/genesis-p1/bin:/usr/local/bin:/usr/bin:/bin
-export CONDA_DEFAULT_ENV=genesis-p1 CONDA_PREFIX=$HOME/.venvs/genesis-p1   # Utsav's scripts check these
+~/UNH-Genesis-Control/start_cooldown/update.sh   # only while Genesis is stopped (a plain git pull
+                                                 # refuses: the two lab settings edits below)
+cd ~/UNH-Genesis-Control
+conda activate genesis-p1                        # Utsav's scripts check for it
 mkdir -p logs
 ```
 
-**Laptop-only settings** in this copy (don't commit them):
+**This lab's settings** in this copy (don't commit them):
 - **LS455:** it reports in tesla, so its scale must be 1.0. Otherwise the
   fringe field reads 10,000x too small.
   ```bash
@@ -110,26 +113,31 @@ screen -dmS genesis-magnet env EPICS_CAS_SERVER_PORT=5131 EPICS_PVAS_SERVER_PORT
 `--material` to the target's, or change it later on the fitter screen):
 ```bash
 screen -dmS genesis-fitter env EPICS_CAS_SERVER_PORT=5100 EPICS_PVA_SERVER_PORT=5101 EPICS_CA_MAX_ARRAY_BYTES=262144 \
-  EPICS_CA_AUTO_ADDR_LIST=NO EPICS_CA_ADDR_LIST=127.0.0.1:5071 PYTHONPATH=$HOME/genesis-live \
+  EPICS_CA_AUTO_ADDR_LIST=NO EPICS_CA_ADDR_LIST=127.0.0.1:5071 PYTHONPATH=$HOME/UNH-Genesis-Control \
   bash -c "python -u -m online_fitter.epics_run --material d-butanol --mode equilibrium >> logs/genesis-fitter-live.log 2>&1"
 ```
 
 **5. Master archiver** (read-only; records every subsystem's PVs to
-`~/genesis-live-local_data/archive/master`):
+`~/UNH-Genesis-Control-local_data/archive/master`, next to the repository):
 ```bash
 python -m archive.master_service start && python -m archive.master_service status
 ```
 
-**6. PyNMR** (Windows PowerShell, in the jlab_pynmr `unh` checkout):
-```powershell
-conda run -n pynmr --no-capture-output python pynmr_main.py -p Deuteron
+**6. PyNMR**, if it isn't already running. In a **new** WSL terminal, so no
+other environment is active under it:
+```bash
+cd ~/jlab_pynmr
+conda activate pynmr312
+python pynmr_main.py                  # or -p Deuteron to skip its profile dialog
 ```
+If PyNMR is already running, leave it: restarting Genesis doesn't need a
+PyNMR restart, and its streamer reconnects to the fitter by itself.
 
 **7. Phoebus with the Panopticon.** Run it in a screen session so it
 survives closing the terminal:
 ```bash
-screen -dmS genesis-phoebus bash -c "cd ~/genesis-live && java -jar ~/phoebus/product-5.0.5/product-5.0.5.jar \
-  -settings configs/phoebus/panopticon_live.ini -resource file://$HOME/genesis-live/gui/genesis_panopticon.bob"
+screen -dmS genesis-phoebus bash -c "cd ~/UNH-Genesis-Control && java -jar ~/phoebus/product-5.0.5/product-5.0.5.jar \
+  -settings configs/phoebus/panopticon_live.ini -resource file://$HOME/UNH-Genesis-Control/gui/genesis_panopticon.bob"
 ```
 
 **8. Microwaves.** Last, and **you** answer its prompt. Plug the Vaunix USB
@@ -156,11 +164,13 @@ On the Panopticon:
 - the magnet card shows the current and field;
 - the NMR plot updates on each PyNMR event, about every 2 s.
 
-## 5. Stop everything
+## 5. Stop Genesis
 
-1. Close PyNMR yourself. Stop its run first: it asks "Exit While Running?",
-   which only a person should answer.
-2. Stop the rest:
+Stopping Genesis never stops PyNMR: close PyNMR yourself, separately, when
+you want it stopped. Stop its run first: it asks "Exit While Running?",
+which only a person should answer.
+
+1. Stop Genesis:
    ```bash
    ./scripts/microwave_physical.sh stop
    screen -S genesis-phoebus -X quit; screen -S genesis-fitter -X quit
@@ -175,10 +185,10 @@ On the Panopticon:
    - **Check for leftover IOC processes after quitting a screen session.**
      The IOC under it can keep running. Look with
      `pgrep -af "master_ioc|online_fitter"` and stop leftovers with `kill`.
-3. Copy (never move) the data to Windows:
+2. Copy (never move) the data, for example to Windows:
    ```bash
    d=/mnt/c/Users/<your Windows user name>/Genesis_live_$(date +%F); mkdir -p "$d"
-   cp -a ~/genesis-live-local_data ~/genesis-live/logs "$d"/
+   cp -a ~/UNH-Genesis-Control-local_data ~/UNH-Genesis-Control/logs "$d"/
    ```
 
 ## 6. When something doesn't connect

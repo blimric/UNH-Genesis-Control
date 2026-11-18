@@ -1,0 +1,215 @@
+"""start_cooldown/ and start_cooldown_sim/: the one-command start and stop.
+
+Elena Long (2026-11-18).  The scripts work out everything from where the
+repository is (the lab's DAQ computer: ~/UNH-Genesis-Control next to
+~/jlab_pynmr, PyNMR in conda env pynmr312, Genesis in conda env genesis-p1),
+and stopping Genesis must never stop PyNMR (Ells: "the user will have to close
+that separately on their own, manually").  These tests use a made-up home
+folder, never the computer's own.
+"""
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = sorted((ROOT / "start_cooldown").glob("*.sh")) + sorted((ROOT / "start_cooldown_sim").glob("*.sh"))
+
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32" or not shutil.which("bash") or not shutil.which("pgrep"),
+    reason="needs bash and pgrep (Linux or WSL)")
+
+
+def _bash(script, home, extra_env=None):
+    env = {"HOME": str(home), "PATH": "/usr/bin:/bin", "LANG": "C"}
+    env.update(extra_env or {})
+    out = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stdout + out.stderr
+    return dict(line.split("=", 1) for line in out.stdout.splitlines() if "=" in line)
+
+
+def _lab_home(tmp_path, conda=True, pynmr=True):
+    """A home folder laid out like the DAQ computer's."""
+    home = tmp_path / "home"
+    genesis = home / "UNH-Genesis-Control"
+    shutil.copytree(ROOT / "start_cooldown", genesis / "start_cooldown")
+    (genesis / ".git").mkdir()
+    if pynmr:
+        (home / "jlab_pynmr").mkdir(parents=True)
+        (home / "jlab_pynmr" / "pynmr_main.py").write_text("")
+    if conda:
+        for path in ("miniconda3/bin/conda", "miniconda3/envs/genesis-p1/bin/python"):
+            p = home / path
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text("#!/bin/sh\n")
+            p.chmod(0o755)
+        (home / "miniconda3/envs/pynmr312").mkdir(parents=True)
+    return home, genesis
+
+
+SHOW = """source "{common}"
+echo ROOT=$ROOT; echo VENV=$VENV; echo CONDA_BASE=$CONDA_BASE; echo SIM=$GENESIS_SIM_VENV
+echo PYNMR=$(find_pynmr); echo PYNMR_ENV=$PYNMR_CONDA_ENV"""
+
+
+def test_every_script_parses():
+    assert len(SCRIPTS) >= 9
+    for script in SCRIPTS:
+        out = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
+        assert out.returncode == 0, f"{script.name}: {out.stderr}"
+
+
+def test_the_daq_computer_layout_is_found_from_the_repository_itself(tmp_path):
+    home, genesis = _lab_home(tmp_path)
+    got = _bash(SHOW.format(common=genesis / "start_cooldown" / "common.sh"), home)
+    assert got["ROOT"] == str(genesis)
+    assert got["CONDA_BASE"] == str(home / "miniconda3")
+    assert got["VENV"] == str(home / "miniconda3/envs/genesis-p1")      # conda activate genesis-p1
+    assert got["SIM"] == got["VENV"]                                    # no genesis-sim venv here
+    assert got["PYNMR"] == str(home / "jlab_pynmr")                     # next to Genesis
+    assert got["PYNMR_ENV"] == "pynmr312"
+
+
+def test_without_conda_genesis_falls_back_to_its_venv_and_settings_override(tmp_path):
+    home, genesis = _lab_home(tmp_path, conda=False, pynmr=False)
+    (home / "elsewhere").mkdir()
+    (home / "elsewhere" / "pynmr_main.py").write_text("")
+    (home / ".genesis-live.env").write_text(f"PYNMR_DIR={home}/elsewhere\nPYNMR_CONDA_ENV=pynmr\n")
+    got = _bash(SHOW.format(common=genesis / "start_cooldown" / "common.sh"), home)
+    assert got["CONDA_BASE"] == ""
+    assert got["VENV"] == str(home / ".venvs/genesis-p1")
+    assert got["PYNMR"] == str(home / "elsewhere")
+    assert got["PYNMR_ENV"] == "pynmr"
+
+
+def _stop_patterns():
+    """Every process pattern the stop scripts kill by."""
+    text = (ROOT / "start_cooldown" / "stop.sh").read_text()
+    pats = re.findall(r'quit_session\s+\S+\s+"([^"]+)"', text)
+    pats += re.findall(r'pgrep -f "([^"]+)"', text)
+    cryo = (ROOT / "scripts" / "cryo_physical.sh").read_text()
+    pats += re.findall(r"'(\[[a-z]\][^']+)'", cryo)
+    assert len(pats) >= 6
+    return pats
+
+
+def test_stopping_genesis_never_reaches_pynmr(tmp_path):
+    home, genesis = _lab_home(tmp_path)
+    # a stand-in PyNMR, started the way the operators do: python pynmr_main.py
+    fake = home / "jlab_pynmr" / "pynmr_main.py"
+    fake.write_text("import time\ntime.sleep(60)\n")
+    proc = subprocess.Popen([sys.executable, str(fake)], cwd=fake.parent)
+    try:
+        time.sleep(0.3)
+        common = genesis / "start_cooldown" / "common.sh"
+        out = subprocess.run(["bash", "-c", f'source "{common}"; pynmr_running && echo RUNNING'],
+                             env={"HOME": str(home), "PATH": os.environ["PATH"]},
+                             capture_output=True, text=True, timeout=30)
+        assert "RUNNING" in out.stdout, out.stderr
+        for pat in _stop_patterns():
+            hits = subprocess.run(["pgrep", "-f", pat], capture_output=True, text=True).stdout.split()
+            assert str(proc.pid) not in hits, f"stop pattern {pat!r} would stop PyNMR"
+        text = (ROOT / "start_cooldown" / "stop.sh").read_text().lower()
+        for line in text.splitlines():
+            if re.search(r"\b(kill|pkill|quit_session|-x quit)\b", line):
+                assert "pynmr" not in line, line
+        assert proc.poll() is None
+    finally:
+        proc.kill()
+
+
+def test_pynmr_is_not_running_when_it_is_not(tmp_path):
+    home, genesis = _lab_home(tmp_path)
+    common = genesis / "start_cooldown" / "common.sh"
+    out = subprocess.run(["bash", "-c", f'source "{common}"; pynmr_running && echo RUNNING || echo NOT'],
+                         env={"HOME": str(home), "PATH": os.environ["PATH"]},
+                         capture_output=True, text=True, timeout=30)
+    if "RUNNING" in out.stdout:
+        pytest.skip("a real PyNMR is running on this computer")
+    assert "NOT" in out.stdout
+
+
+@pytest.mark.parametrize("cmdline, counts", [
+    ("python pynmr_main.py", True),                                      # as the operators type it
+    ("python pynmr_main.py -p Deuteron", True),
+    ("/home/lab/miniconda3/envs/pynmr312/bin/python pynmr_main.py", True),
+    ("python3.12 -u /home/lab/jlab_pynmr/pynmr_main.py", True),
+    ("python ./pynmr_main.py", True),
+    ("bash -c cd ~/jlab_pynmr && python pynmr_main.py", False),          # the shell around it
+    ("vim pynmr_main.py", False),
+    ("grep pynmr_main.py notes.txt", False),
+    ("python pynmr_main.py.bak", False),
+])
+def test_what_counts_as_a_running_pynmr(cmdline, counts):
+    common = (ROOT / "start_cooldown" / "common.sh").read_text()
+    pattern = re.search(r'pgrep -f "([^"]+)" >/dev/null\n}', common).group(1)
+    hit = subprocess.run(["grep", "-qE", pattern], input=cmdline, text=True).returncode == 0
+    assert hit is counts
+
+
+def _pynmr_step():
+    """start.sh's PyNMR step, on its own."""
+    text = (ROOT / "start_cooldown" / "start.sh").read_text()
+    start = text.index("if ((want_pynmr)); then")
+    end = text.index("if ((want_phoebus)); then")
+    return text[start:end]
+
+
+@pytest.mark.skipif(not shutil.which("screen"), reason="needs screen")
+def test_start_runs_pynmr_as_by_hand_and_leaves_a_running_one_alone(tmp_path):
+    home, genesis = _lab_home(tmp_path)
+    (genesis / "logs").mkdir()
+    # a stand-in conda: `conda activate ENV` puts ENV's bin first, as the real one does
+    (home / "miniconda3/etc/profile.d").mkdir(parents=True)
+    (home / "miniconda3/etc/profile.d/conda.sh").write_text(
+        'conda() { [ "$1" = activate ] && export CONDA_DEFAULT_ENV="$2" '
+        'PATH="$HOME/miniconda3/envs/$2/bin:$PATH"; }\n')
+    py = home / "miniconda3/envs/pynmr312/bin/python"
+    py.parent.mkdir(parents=True)
+    py.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+    py.chmod(0o755)
+    marker = tmp_path / "pynmr_started.txt"
+    (home / "jlab_pynmr" / "pynmr_main.py").write_text(
+        "import os, sys, time\n"
+        f"open({str(marker)!r}, 'w').write(os.getcwd() + '|' + os.environ.get('CONDA_DEFAULT_ENV', '')"
+        " + '|' + ' '.join(sys.argv[1:]))\n"
+        "time.sleep(60)\n")
+    screens = tmp_path / "screens"                     # private: never sees a real session
+    screens.mkdir(mode=0o700)
+    env = {"HOME": str(home), "PATH": os.environ["PATH"], "SCREENDIR": str(screens),
+           "CONDA_DEFAULT_ENV": "genesis-p1", "CONDA_PREFIX": "/elsewhere"}   # must not stack
+    common = genesis / "start_cooldown" / "common.sh"
+    if subprocess.run(["bash", "-c", f'source "{common}"; pynmr_running'], env=env).returncode == 0:
+        pytest.skip("a real PyNMR is running on this computer")
+    script = (f'source "{common}"\nstep() {{ echo "== $*"; }}\nwant_pynmr=1\n' + _pynmr_step())
+    try:
+        first = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, timeout=30)
+        assert "[STARTED]" in first.stdout, first.stdout + first.stderr
+        for _ in range(50):
+            if marker.exists() and marker.read_text():
+                break
+            time.sleep(0.1)
+        cwd, active, args = marker.read_text().split("|")
+        assert cwd == str(home / "jlab_pynmr")         # cd ~/jlab_pynmr
+        assert active == "pynmr312"                    # conda activate pynmr312
+        assert args == ""                              # python pynmr_main.py (PyNMR asks the profile)
+        again = subprocess.run(["bash", "-c", script], env=env, capture_output=True, text=True, timeout=30)
+        assert "[UP] already running" in again.stdout, again.stdout + again.stderr
+    finally:
+        subprocess.run(["screen", "-S", "pynmr", "-X", "quit"], env=env, capture_output=True)
+
+
+def test_pynmr_session_is_not_named_like_genesis():
+    """The simulation's guard refuses every genesis-* screen session; PyNMR is not Genesis."""
+    from cooldown_sim.guard import LIVE_SESSION_PREFIXES
+    start = (ROOT / "start_cooldown" / "start.sh").read_text()
+    name = re.search(r"-dmS (\S+) \\\n\s+env -u CONDA", start).group(1)
+    assert name == "pynmr" and not name.startswith(LIVE_SESSION_PREFIXES)
+    sim = (ROOT / "start_cooldown_sim" / "start.sh").read_text()
+    assert "screen -dmS cooldown-sim" in sim and not "cooldown-sim".startswith(LIVE_SESSION_PREFIXES)
