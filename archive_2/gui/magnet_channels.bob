@@ -6,13 +6,13 @@
   <macros>
     <P>UNH:GEN:MAG:ARCH</P>
   </macros>
-  <widget type="label" version="3.0.0">
-    <name>Select a channel, then return to history and Load / Refresh.</name>
+  <widget type="label" version="2.0.0">
+    <name>Select a channel in the unified archive history view.</name>
     <x>20</x>
     <y>15</y>
     <width>400</width>
     <height>28</height>
-    <text>Select a channel, then return to history and Load / Refresh.</text>
+    <text>Select a channel in the unified archive history view.</text>
   </widget>
   <widget type="action_button" version="3.0.0">
     <name>UNH:GEN:MAG:MAGNET_CURRENT</name>

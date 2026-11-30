@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,11 +11,15 @@ from ssrf_analysis.session_data import (
     load_npz_numeric,
     validate_session_id,
 )
+from ssrf_analysis.operator_waveform import build_operator_waveform_plan
+from ssrf_analysis.waveform_planner import FitSnapshot, build_waveform_plan
+from ssrf_analysis.waveform_stager import WaveformStager, WAVEFORM_STAGE_REQUEST_PV
 
 
 class FakePlan:
     waveform_points = 8192
     control_points = 84
+    period_s = 0.01
 
     f_peak_mhz = np.linspace(
         32.63,
@@ -204,6 +209,17 @@ class TestSessionDataWriter(
                 150,
             )
 
+    def test_invalid_waveform_period_rejected(self):
+        for period in (0.0, -0.01, np.nan, np.inf, None):
+            with self.subTest(period=period), tempfile.TemporaryDirectory() as tmp:
+                plan = FakePlan()
+                plan.period_s = period
+                with self.assertRaises(SessionDataError):
+                    SessionDataWriter(root=tmp).write_waveform_data(
+                        session_id="invalid-period", plan=plan,
+                    )
+                self.assertFalse((Path(tmp) / "invalid-period").exists())
+
     def test_absent_fit_arrays_create_no_file(
         self
     ):
@@ -334,6 +350,52 @@ class TestSessionDataWriter(
                     products.waveform_data_path
                 ).is_file()
             )
+
+
+class TestGeneratedWaveformArchive(unittest.IsolatedAsyncioTestCase):
+    async def test_saved_waveform_matches_staged_samples_in_both_modes(self):
+        manifest = json.loads((
+            Path(__file__).parent / "fixtures" / "ssrf_waveform_legacy_reference.json"
+        ).read_text())
+        for material, fixture in manifest["materials"].items():
+            snapshot = FitSnapshot.from_message({
+                "material": fixture["wire_material"], "model": fixture["model"],
+                "constants_good": True, "constants": fixture["constants"],
+            })
+            for case in manifest["cases"]:
+                plans = {
+                    "fit": build_waveform_plan(
+                        snapshot, case=case, polarization=0.30,
+                        high_polarization=0.30, v_edge_v=0.5,
+                    ),
+                    "operator": build_operator_waveform_plan(
+                        material=material, case=case, polarization=0.30,
+                    ),
+                }
+                for mode, plan in plans.items():
+                    with self.subTest(material=material, case=case, mode=mode), \
+                            tempfile.TemporaryDirectory() as tmp:
+                        writes = []
+                        # The actual stager uses this in-memory sink; no EPICS access.
+                        stager = WaveformStager(write=lambda pv, values: writes.append((pv, values)))
+                        products = SessionDataWriter(root=tmp).write_products(
+                            session_id="generated-burn", message={}, plan=plan,
+                        )
+                        await stager.stage(plan)
+                        saved = load_npz_numeric(products.waveform_data_path)
+                        self.assertEqual(len(writes), 1)
+                        self.assertEqual(writes[0][0], WAVEFORM_STAGE_REQUEST_PV)
+                        np.testing.assert_array_equal(saved["normalized_samples"], writes[0][1])
+                        np.testing.assert_array_equal(saved["physical_voltage_v"], plan.physical_voltage_v)
+                        np.testing.assert_array_equal(saved["control_time_s"], plan.control_time_s)
+                        self.assertEqual(saved["sample_time_s"].size, 8192)
+                        self.assertEqual(saved["period_s"].tolist(), [plan.period_s])
+                        np.testing.assert_allclose(
+                            saved["sample_time_s"], np.arange(8192) * plan.period_s / 8192,
+                            rtol=0, atol=1e-17,
+                        )
+                        self.assertLess(saved["sample_time_s"][-1], plan.period_s)
+                        self.assertEqual(Path(products.waveform_data_path).name, "waveform_data.npz")
 
 
 if __name__ == "__main__":

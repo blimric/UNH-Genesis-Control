@@ -54,7 +54,20 @@ async def record(config,*,ready=lambda:None,sampling=None,burn_factory=None):
             try:
                 while True:
                     item=await queue.get()
-                    try:burn.transition(*item)
+                    try:
+                        state, parameters, session_id, reason = item
+                        capture_pvs = burn_cfg.get('waveform_snapshot_pvs')
+                        if capture_pvs and ((state == 'RUNNING' and burn.active is None)
+                                            or (state in {'COMPLETE','FAILED','CLEANUP_FAILED','ABORTED'} and burn.active is not None)):
+                            from ..ssrf.waveform_capture import capture
+                            try:
+                                parameters['_WAVEFORM_SNAPSHOT'] = await capture(
+                                    lambda pv: aioca.caget(pv, timeout=1.0),
+                                    capture_pvs, int(burn_cfg.get('sample_count', 8192)),
+                                )
+                            except Exception as exc:
+                                parameters['_WAVEFORM_CAPTURE_ERROR'] = str(exc)
+                        burn.transition(state, parameters, session_id, reason)
                     finally:queue.task_done()
             except asyncio.CancelledError:raise
             except Exception as exc:fail(exc)
