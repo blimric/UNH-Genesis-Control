@@ -920,9 +920,13 @@
     <items>
       <item>UNH:GEN:MAG:MAGNET_CURRENT</item>
       <item>UNH:GEN:MAG:CURRENT_MEAS</item>
+      <item>UNH:GEN:MAG:PERSISTENT_CURRENT</item>
       <item>UNH:GEN:MAG:FIELD</item>
-      <item>UNH:GEN:MAG:NMR_D</item>
-      <item>UNH:GEN:MAG:NMR_P</item>
+      <item>UNH:GEN:MAG:FIELD_SOURCE</item>
+      <item>UNH:GEN:MAG:HEATER_ON</item>
+      <item>UNH:GEN:MAG:VOLTAGE</item>
+      <item>UNH:GEN:MAG:INDUCTANCE</item>
+      <item>UNH:GEN:MAG:LEAD_RES</item>
     </items>
   </widget>
   <widget type="label" version="2.0.0">

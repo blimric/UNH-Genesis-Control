@@ -1,4 +1,5 @@
 import csv
+from importlib import import_module
 from datetime import datetime,timezone
 import json
 import math
@@ -10,7 +11,16 @@ import sys
 import xml.etree.ElementTree as E
 import pytest
 import numpy as np
-from conftest import ROOT
+from archive_2.run import load_package
+
+
+ROOT = Path(__file__).resolve().parents[1] / 'archive_2'
+
+
+@pytest.fixture
+def module():
+    package = load_package()
+    return lambda name: import_module(f'{package}.{name}')
 
 
 def test_settings_are_independent(module,tmp_path):
