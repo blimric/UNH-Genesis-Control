@@ -283,16 +283,6 @@ Possible products include:
     control_offset_mhz
     normalized_samples
     physical_voltage_v
-    sample_time_s
-    period_s
-
-`sample_time_s` is the playback time of each final ARB sample, starting at
-zero with spacing `period_s / 8192`. It excludes the start of the next
-period. `period_s` is stored as a one-element numeric array. These fields
-make the generated waveform independently plottable without reading PVs
-or a separate event log. Existing array names and JSONL path references
-are unchanged. The product describes the generated waveform intended for
-staging; it is not a measurement or proof of hardware playback.
 
 The adaptive waveform data product is required to contain exactly:
 
@@ -344,31 +334,6 @@ These arrays must match:
 This distinction preserves both the source-level adaptive timing/frequency
 trajectory and the exact uniformly resampled waveform intended for the
 Keysight ARB.
-
-### Burn waveform generation and PV dependencies
-
-`ssrf_analysis/burn_recipe_ioc.py:Device._generate_and_prepare` calls
-`ssrf_analysis/waveform_planner.py:build_waveform_plan` in fit mode, or
-`ssrf_analysis/operator_waveform.py:build_operator_waveform_plan` in operator
-mode. The builders are pure Python calculations, with no EPICS access.
-The fit shape comes from the loopback fitter publisher (material, model,
-calibrated constants, fitted polarization and optional measured heights),
-not from reading a waveform PV. Operator material, reference polarization
-and center come from configuration/environment settings.
-
-With the physical recipe prefix `UNH:GEN:SSRF:RECIPE:`, the request is
-`GENERATE_LOAD_CMD` and the shape selector is `OBJECTIVE_RBV` (set through
-`OBJECTIVE_CMD`). `CARRIER_MHZ`, `START_LEVEL_DBM`, `TARGET_LEVEL_DBM`,
-`FM_DEV_KHZ` and `FM_REPEATS` supply execution settings; they do not select
-the individual ARB samples. The generated period, sample count and voltage
-bounds are published as `FM_PERIOD_S`, `WAVEFORM_POINTS`, `VLOW_V`, `VHIGH_V`.
-
-The session writer receives the same plan passed to `WaveformStager`, whose
-array destination is `UNH:GEN:SSRF:SEQ:WAVEFORM_STAGE_REQ`. The sequencer
-forwards it to `UNH:GEN:SSRF:WGEN:WAVEFORM_CMD`. The saved
-`normalized_samples` are the final 8192-point staging payload, while
-`physical_voltage_v` records the planned voltage representation. No PV reads
-or hardware writes are performed by the session writer.
 
 ## 5C.4A-4B fitter runtime scientific-data integration
 

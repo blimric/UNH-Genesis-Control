@@ -396,20 +396,6 @@ class SessionDataWriter:
                 "must contain exactly 8192 samples"
             )
 
-        try:
-            period_s = float(plan.period_s)
-        except (AttributeError, TypeError, ValueError) as exc:
-            raise SessionDataError("WaveformPlan must specify period_s") from exc
-        if not np.isfinite(period_s) or period_s <= 0:
-            raise SessionDataError("period_s must be finite and positive")
-
-        # Archive the playback grid for the final ARB, independently of the
-        # shorter control trajectory. The next period starts after sample N-1.
-        arrays["sample_time_s"] = np.arange(waveform_points) * (
-            period_s / waveform_points
-        )
-        arrays["period_s"] = np.array([period_s], dtype=np.float64)
-
         path = (
             self.session_directory(
                 session_id
