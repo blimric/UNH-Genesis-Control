@@ -16,8 +16,8 @@ top of the repository.
 | `setup.sh` | One-time setup (this is `tools/sim_setup.sh`). A laptop set up for the live system doesn't need it |
 | `genesis_sim_start.bat`, `genesis_sim_stop.bat` | Windows double-click versions of `start.sh` and `stop.sh` |
 
-These scripts work from any copy of the repository. The `.bat` files assume
-the laptop's copy, `~/genesis-live`.
+These scripts, and the `.bat` files, work from any copy of the repository.
+They share `../start_cooldown/common.sh` with the live scripts.
 
 ## Live and simulated, side by side
 
@@ -27,18 +27,20 @@ the laptop's copy, `~/genesis-live`.
 | Starts from | The lab as it is | Warm and off, or a past cool-down's record |
 | Screens | Panopticon | Sim Control, Panopticon, Magnet, Cryo, Microwave, NMR fitter |
 | Time | Real time | Time warp: pause, 1x, up to 600x |
-| Data | `~/genesis-live-local_data/`, copied to Windows at stop | The run folder, `logs/cooldown_sim/<run>/`, with `report.md` |
+| Data | `~/UNH-Genesis-Control-local_data/`, copied at stop | The run folder, `logs/cooldown_sim/<run>/`, with `report.md` |
 | Runs in | `screen` sessions `genesis-*`, `ioc-manager` | `screen` session `cooldown-sim` |
 
 The two can't run at the same time on one computer. They use the same PV
-names, so `start.sh` refuses while the live system is running.
+names, so `start.sh` refuses while the live system is running. A running
+PyNMR is fine: the simulation's fitter listens on its own ports, never the
+live 8777.
 
 ## Usage
 
 ```bash
-~/genesis-live/start_cooldown_sim/start.sh                 # the live cool-down, from warm
-~/genesis-live/start_cooldown_sim/start.sh history --cooldown 2026-06 --start "2026-06-17 11:00"
-~/genesis-live/start_cooldown_sim/stop.sh
+~/UNH-Genesis-Control/start_cooldown_sim/start.sh                 # the live cool-down, from warm
+~/UNH-Genesis-Control/start_cooldown_sim/start.sh history --cooldown 2026-06 --start "2026-06-17 11:00"
+~/UNH-Genesis-Control/start_cooldown_sim/stop.sh
 ```
 
 - **History.** `history` replays a past cool-down's record, and needs
@@ -49,8 +51,9 @@ names, so `start.sh` refuses while the live system is running.
 - **Log.** The session log is `logs/start_cooldown_sim.log`. Follow it with
   `tail -f`.
 - **Python.** The scripts use `~/.venvs/genesis-sim` if `setup.sh` made one.
-  Otherwise they use the live system's `~/.venvs/genesis-p1`. Set
-  `GENESIS_SIM_VENV` to choose a different one.
+  Otherwise they use Genesis's own environment (conda `genesis-p1`, see
+  `../start_cooldown/common.sh`). Set `GENESIS_SIM_VENV` to choose a
+  different one.
 
 ## What to press
 
@@ -71,5 +74,5 @@ short:
 - **Closing Phoebus doesn't end the simulation.** Use `stop.sh` or
   **End session**.
 - **The screens didn't open, or you closed them.** Run
-  `~/.venvs/genesis-p1/bin/python -m cooldown_sim phoebus --screens panopticon,magnet,cryo,mw,fitter`
-  from the repository folder.
+  `python -m cooldown_sim phoebus --screens panopticon,magnet,cryo,mw,fitter`
+  from the repository folder, with the sim's Python environment active.

@@ -14,14 +14,8 @@
 # End session on Sim Control.  Refuses while the live system runs here.
 set -uo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENV_FILE="$HOME/.genesis-live.env"
-[[ -f "$ENV_FILE" ]] && source "$ENV_FILE"          # GENESIS_REPLAY_DATA, if set there
-if [[ -z "${GENESIS_SIM_VENV:-}" ]]; then
-    # tools/sim_setup.sh's environment, or the live system's (it has everything the sim needs)
-    if [[ -x "$HOME/.venvs/genesis-sim/bin/python" ]]; then GENESIS_SIM_VENV="$HOME/.venvs/genesis-sim"
-    else GENESIS_SIM_VENV="${GENESIS_VENV:-$HOME/.venvs/genesis-p1}"; fi
-fi
+# ROOT, GENESIS_SIM_VENV and ~/.genesis-live.env (GENESIS_REPLAY_DATA may be set there)
+source "$(dirname "${BASH_SOURCE[0]}")/../start_cooldown/common.sh"
 export GENESIS_SIM_VENV
 export DISPLAY="${DISPLAY:-:0}"                     # WSLg
 

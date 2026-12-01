@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Start the whole Genesis live system on this laptop (WSL) for a cool-down:
+# Start the whole Genesis live system (in WSL or Linux) for a cool-down:
 # cryo stack (+ Pi bridges), trend history, magnet IOC, online fitter, master
-# archiver, PyNMR (Windows), Phoebus with the Panopticon, then the microwave
-# stack (you type READY at its physical-sequence prompt).
-# See Cooldown-Quick-Start-Guide.md at the top of the repository.
+# archiver, PyNMR, Phoebus with the Panopticon, then the microwave stack (you
+# type READY at its physical-sequence prompt).
+# See Cooldown-Quick-Start-Guide.md at the top of the repository, and
+# common.sh for the folder layout and the settings you can change.
 #
 #   start.sh                 # everything
 #   start.sh --no-pynmr      # skip PyNMR          --no-microwaves   skip the microwave stack
@@ -13,14 +14,9 @@
 # what is missing.  Nothing here answers a safety prompt for you.
 set -uo pipefail
 
-ROOT="${GENESIS_ROOT:-$HOME/genesis-live}"
-VENV="${GENESIS_VENV:-$HOME/.venvs/genesis-p1}"
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 PHOEBUS_JAR="${PHOEBUS_JAR:-$HOME/phoebus/product-5.0.5/product-5.0.5.jar}"
-ENV_FILE="$HOME/.genesis-live.env"
-[[ -f "$ENV_FILE" ]] && source "$ENV_FILE"
-PY="$VENV/bin/python"
-export PATH="$VENV/bin:/usr/local/bin:/usr/bin:/bin"
-export CONDA_DEFAULT_ENV=genesis-p1 CONDA_PREFIX="$VENV"      # Utsav's scripts check these
+genesis_env
 
 want_pynmr=1 want_microwaves=1 want_phoebus=1
 for arg in "$@"; do
@@ -33,6 +29,7 @@ for arg in "$@"; do
 done
 
 cd "$ROOT" || { echo "no Genesis repository at $ROOT (run setup.sh)"; exit 1; }
+[[ -x "$PY" ]] || { echo "[FAIL] no Genesis Python environment ($VENV): run $ROOT/start_cooldown/setup.sh"; exit 1; }
 mkdir -p logs
 step() { printf '\n===== %s =====\n' "$*"; }
 running() { screen -ls 2>/dev/null | grep -qE "[0-9]+\.$1[[:space:]]"; }
@@ -44,7 +41,7 @@ if running cooldown-sim; then
     exit 2
 fi
 
-step "0. Network"
+step "0. Network and code"
 reach() {   # host label
     if ping -c1 -W2 "$1" >/dev/null 2>&1; then echo "[OK]   $2 ($1)"; else echo "[WARN] $2 ($1) not answering"; fi
 }
@@ -53,10 +50,10 @@ reach 192.168.1.250 "magnet serial server (TXI017)"
 reach 192.168.1.19 "UCA supply"
 reach 192.168.1.23 "microwave Pi"
 reach 192.168.1.24 "cryo Pi"
-reach 192.168.0.72 "JLab NMR FPGA (needs the 192.168.0.x/24 address)"
+reach 192.168.0.72 "JLab NMR FPGA (needs a 192.168.0.x/24 address)"
 
-# Elena Long (2026-11-18): say so when this copy is behind its origin (the
-# Windows checkout or GitHub), so an old copy is not run by mistake
+# Elena Long (2026-11-18): say so when this copy is behind its origin, so an
+# old copy is not run by mistake
 if timeout 15 git fetch -q origin 2>/dev/null; then
     branch="$(git branch --show-current)"
     behind="$(git rev-list --count "HEAD..origin/$branch" 2>/dev/null || echo 0)"
@@ -67,8 +64,9 @@ if timeout 15 git fetch -q origin 2>/dev/null; then
         echo "[OK]   code up to date ($(git log --oneline -1))"
     fi
 fi
+echo "[OK]   Genesis Python: $VENV"
 
-step "1. Laptop-only settings (not committed; this lab's hardware)"
+step "1. This lab's settings in this copy (not committed)"
 # The LS455 reports in tesla (UNIT? = T): its tesla_scale must be 1.0 until the
 # driver takes the scale from UNIT? (2026-10-23 finding).
 sed -i 's/^  tesla_scale: 0.0001$/  tesla_scale: 1.0     # LIVE: the LS455 reports tesla (UNIT? = T); not committed/' \
@@ -116,14 +114,27 @@ step "6. Master archiver (read-only, every subsystem's PVs)"
 "$PY" -m archive.master_service start 2>&1 | tail -1
 
 if ((want_pynmr)); then
-    step "7. PyNMR (Windows, profile ${PYNMR_PROFILE:-Deuteron})"
-    if powershell.exe -NoProfile -Command "if (Get-Process python -ErrorAction SilentlyContinue | Where-Object { \$_.MainWindowTitle -eq 'JLab Polarization Display' }) { exit 0 } else { exit 1 }" >/dev/null 2>&1; then
-        echo "[UP] already open"
-    elif [[ -n "${PYNMR_WIN_DIR:-}" && -n "${CONDA_WIN_EXE:-}" ]]; then
-        powershell.exe -NoProfile -Command "Start-Process -FilePath '$CONDA_WIN_EXE' -ArgumentList 'run','-n','${PYNMR_CONDA_ENV:-pynmr}','--no-capture-output','python','pynmr_main.py','-p','${PYNMR_PROFILE:-Deuteron}' -WorkingDirectory '$PYNMR_WIN_DIR' -WindowStyle Hidden" \
-            && echo "[STARTED] the 'JLab Polarization Display' window opens in ~20 s"
+    step "7. PyNMR (conda env $PYNMR_CONDA_ENV)"
+    if pynmr_running; then
+        echo "[UP] already running: left as it is (restarting Genesis doesn't need a PyNMR restart;"
+        echo "     its streamer reconnects to the fitter by itself)"
+    elif ! pynmr_dir="$(find_pynmr)"; then
+        echo "[SKIP] no jlab_pynmr next to $ROOT (or set PYNMR_DIR in $ENV_FILE)"
+    elif [[ -z "$CONDA_BASE" || ! -d "$CONDA_BASE/envs/$PYNMR_CONDA_ENV" ]]; then
+        echo "[SKIP] no conda env $PYNMR_CONDA_ENV${CONDA_BASE:+ in $CONDA_BASE} (set PYNMR_CONDA_ENV in $ENV_FILE)"
     else
-        echo "[SKIP] set PYNMR_WIN_DIR and CONDA_WIN_EXE in $ENV_FILE"
+        profile_args=""
+        [[ -n "${PYNMR_PROFILE:-}" ]] && profile_args="-p '$PYNMR_PROFILE'"
+        # Elena Long (2026-11-18): what the operators type by hand,
+        #     cd ~/jlab_pynmr; conda activate pynmr312; python pynmr_main.py
+        # from a shell with no other environment active (stacked conda envs bite:
+        # see jlab_pynmr's unh/README.md).  `screen -r pynmr` shows its
+        # console while it runs; logs/pynmr_live.log keeps it after.
+        screen -L -Logfile "$ROOT/logs/pynmr_live.log" -dmS pynmr \
+            env -u CONDA_DEFAULT_ENV -u CONDA_PREFIX -u CONDA_SHLVL -u CONDA_PREFIX_1 -u VIRTUAL_ENV PATH="$ORIG_PATH" \
+            bash -c "source '$CONDA_BASE/etc/profile.d/conda.sh' && conda activate '$PYNMR_CONDA_ENV' && cd '$pynmr_dir' && python pynmr_main.py $profile_args"
+        echo "[STARTED] $pynmr_dir: its window opens in ~20 s${PYNMR_PROFILE:+ on profile $PYNMR_PROFILE}"
+        echo "          console: screen -r pynmr (detach: Ctrl-a d); log: logs/pynmr_live.log"
     fi
 fi
 
@@ -153,6 +164,6 @@ if ((want_microwaves)); then
 fi
 
 step "Running now"
-screen -ls | grep -oE "[0-9]+\.[a-z0-9_-]+" | sed 's/^[0-9]*\./  /' | sort
+genesis_sessions | sed 's/^/  /'
 echo
-echo "Stop everything (and copy the data to Windows) with: $ROOT/start_cooldown/stop.sh"
+echo "Stop everything (and copy the data) with: $ROOT/start_cooldown/stop.sh"

@@ -92,6 +92,33 @@ lab answers are in `docs/COOLDOWN_SIM_OPEN_QUESTIONS.md`.
 
 `~/.genesis-live.env` was missing on the laptop, so `start.sh` would have skipped PyNMR. It is now written with `setup.sh`'s contents.
 
+**Later the same day: for the DAQ computer, not the laptop (Ells).**
+
+*The layout.*
+- Two folders side by side in the home folder: `~/UNH-Genesis-Control` and `~/jlab_pynmr`.
+- PyNMR runs in WSL: `cd ~/jlab_pynmr; conda activate pynmr312; python pynmr_main.py`.
+- **New `start_cooldown/common.sh`.** All the scripts (sim included) share it, and it works out everything from where the repository is:
+  - Genesis's Python: conda `genesis-p1`, else `~/.venvs/genesis-p1`;
+  - PyNMR's folder and conda env;
+  - the data folder (`archive/data_paths.py`);
+  - the Windows copy folder.
+- No `~/genesis-live` or other laptop path is left. The `.bat` files run the script in their own folder (`wsl --cd "%~dp0."`).
+
+*PyNMR.*
+- `start.sh` starts PyNMR in WSL the way it is done by hand, in screen session `pynmr`, from a shell with no other environment active. It is no longer started on Windows through PowerShell.
+- The session is not named `genesis-*`: PyNMR is not Genesis, and the sim's guard refuses those.
+- **A running PyNMR is left alone.** `start.sh` checks first, whether PyNMR was started by it or by hand.
+- **`stop.sh` never stops PyNMR.** So restarting the Genesis DAQ under a running PyNMR is just `stop.sh` then `start.sh`. PyNMR's streamer reconnects to the new fitter.
+- `update.sh` doesn't wait for PyNMR, and updates whatever branch the copy is on.
+
+*Tests: `tests/test_start_cooldown_scripts.py`, 16, on a made-up home folder.*
+- The layout found from the repository, the fallbacks and the settings file.
+- A stand-in `pynmr_main.py` survives every pattern the stop scripts stop by.
+- `start.sh`'s PyNMR step runs `python pynmr_main.py` in `~/jlab_pynmr` with `pynmr312` active (and nothing stacked), and leaves a running one alone.
+- **What counts as a running PyNMR.** The first version also matched a shell that merely mentioned `python pynmr_main.py`; this test caught it, and the check is now stricter.
+
+*Results.* Full suite in WSL: 1706 passed, 18 skipped.
+
 ### 2026-11-06: two-peak polarization, linked magnet targets, fringe chart; merged into elong
 
 * Live DNP (dev-sim): Magic+ and Magic- are two Gaussians in microwave
