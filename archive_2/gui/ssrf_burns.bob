@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<display version="2.0.0">
+  <name>Genesis Archive</name>
+  <width>1340</width>
+  <height>1120</height>
+  <macros>
+    <P />
+  </macros>
+  <widget type="embedded" version="2.0.0">
+    <name>Unified archive</name>
+    <x>0</x>
+    <y>0</y>
+    <width>1340</width>
+    <height>1120</height>
+    <file>overview.bob</file>
+  </widget>
+</display>

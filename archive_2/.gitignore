@@ -1,0 +1,32 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+# Generated data
+*.csv
+*.parquet
+*.h5
+
+# Data output directories
+data/
+output/
+logs/
+
+# Log files
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# macOS files
+.DS_Store
+
+.runtime/
+*.csv

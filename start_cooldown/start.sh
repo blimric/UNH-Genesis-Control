@@ -153,7 +153,7 @@ if ((want_microwaves)); then
         echo "[UP] the microwave IOC manager is already running"
     else
         echo "The microwave start checks the Vaunix shim (plug the Vaunix USB in first), sets the UCA"
-        echo "to 5.0 V / 0.05 A / OVP 5.1 V / OCP 0.11 A, then asks you to type READY."
+        echo "to 5.0 V / 0.05 A / OVP 6.0 V / OCP 0.2 A, then asks you to type READY."
         read -r -p "Press Enter to start the microwaves now, or type skip: " ans
         if [[ "$ans" != "skip" ]]; then
             ./scripts/microwave_physical.sh start

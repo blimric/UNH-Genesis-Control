@@ -108,14 +108,14 @@ async def main():
 
     await caput(
         f"{P}:OVP_CMD",
-        5.1,
+        6.0,
         wait=True,
         timeout=3,
     )
 
     await caput(
         f"{P}:OCP_CMD",
-        0.11,
+        0.2,
         wait=True,
         timeout=3,
     )

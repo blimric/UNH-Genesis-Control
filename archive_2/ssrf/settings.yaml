@@ -1,0 +1,40 @@
+# Paths inside this package are relative to this settings file.
+subsystem: ssrf
+save_interval_s: 1.0
+control_prefix: UNH:GEN:SSRF:ARCH
+server_port: 5143
+data_root: /home/shared/cooldown_data
+pv_file: pvs.yaml
+epics_ca_addr_list: 127.0.0.1:5068 127.0.0.1:5071 127.0.0.1:5072 127.0.0.1:5073 127.0.0.1:5074
+  127.0.0.1:5100 127.0.0.1:5090 192.168.1.24:5064
+#Had to use these addresses below to test saving data from simulator
+#epics_ca_addr_list: 127.0.0.1:6130 127.0.0.1:6131 127.0.0.1:6132 127.0.0.1:6133
+#   127.0.0.1:6134  127.0.0.1:6135  127.0.0.1:6100
+burn_logging:
+  enabled: true
+  state_pv: UNH:GEN:SSRF:SEQ:EXECUTION_STATE
+  session_pv: UNH:GEN:SSRF:RECIPE:SESSION_ID
+  sample_count: 8192
+  # Read-only capture of the existing generated ARB; no recipe session required.
+  waveform_snapshot_pvs:
+    samples: UNH:GEN:SSRF:WGEN:WAVEFORM_CMD
+    waveform_id: UNH:GEN:SSRF:WGEN:WAVEFORM_ID
+    stage_id: UNH:GEN:SSRF:WGEN:WAVEFORM_STAGE_ID
+    ready: UNH:GEN:SSRF:WGEN:WAVEFORM_READY
+    prepared_id: UNH:GEN:SSRF:SEQ:PREPARED_WAVEFORM_ID
+    period_s: UNH:GEN:SSRF:WGEN:PERIOD_RBV
+    vlow_v: UNH:GEN:SSRF:WGEN:VLOW_RBV
+    vhigh_v: UNH:GEN:SSRF:WGEN:VHIGH_RBV
+  # Match the recipe IOC session_data_root; relative to data_root above.
+  session_data_root: archive/sessions/ssrf
+  parameters:
+    CARRIER_MHZ: UNH:GEN:SSRF:SEQ:CARRIER_MHZ
+    START_LEVEL_DBM: UNH:GEN:SSRF:SEQ:START_LEVEL_DBM
+    TARGET_LEVEL_DBM: UNH:GEN:SSRF:SEQ:TARGET_LEVEL_DBM
+    FM_DEV_KHZ: UNH:GEN:SSRF:SEQ:FM_DEV_KHZ
+    FM_PERIOD_S: UNH:GEN:SSRF:SEQ:FM_PERIOD_S
+    FM_REPEATS: UNH:GEN:SSRF:SEQ:FM_REPEATS
+    VHIGH_V: UNH:GEN:SSRF:SEQ:VHIGH_V
+    VLOW_V: UNH:GEN:SSRF:SEQ:VLOW_V
+    OBJECTIVE: UNH:GEN:SSRF:RECIPE:OBJECTIVE_RBV
+    PREPARED_WAVEFORM_ID: UNH:GEN:SSRF:SEQ:PREPARED_WAVEFORM_ID

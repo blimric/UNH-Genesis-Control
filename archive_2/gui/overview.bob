@@ -1,0 +1,1524 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<display version="2.0.0">
+  <name>Genesis Archive - recording, history and burns</name>
+  <width>1340</width>
+  <height>1120</height>
+  <macros>
+    <P />
+    <CRYO>UNH:GEN:CRYO:ARCH</CRYO>
+    <MICROWAVE>UNH:GEN:MW:ARCH</MICROWAVE>
+    <MAGNET>UNH:GEN:MAG:ARCH</MAGNET>
+    <SSRF>UNH:GEN:SSRF:ARCH</SSRF>
+  </macros>
+  <background_color>
+    <color red="241" green="245" blue="249" />
+  </background_color>
+  <widget type="rectangle" version="2.0.0">
+    <name>Header</name>
+    <x>0</x>
+    <y>0</y>
+    <width>1340</width>
+    <height>60</height>
+    <line_width>0</line_width>
+    <background_color>
+      <color red="20" green="45" blue="75" />
+    </background_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>GENESIS  /  ARCHIVE</name>
+    <x>20</x>
+    <y>12</y>
+    <width>570</width>
+    <height>28</height>
+    <text>GENESIS  /  ARCHIVE</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="22.0" />
+    </font>
+    <foreground_color>
+      <color red="255" green="255" blue="255" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Recording intervals, saved history and burn waveforms</name>
+    <x>680</x>
+    <y>17</y>
+    <width>640</width>
+    <height>28</height>
+    <text>Recording intervals, saved history and burn waveforms</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <foreground_color>
+      <color red="220" green="230" blue="242" />
+    </foreground_color>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>20</x>
+    <y>76</y>
+    <width>310</width>
+    <height>66</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Cryo</name>
+    <x>32</x>
+    <y>79</y>
+    <width>100</width>
+    <height>28</height>
+    <text>Cryo</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="14.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Save (s)</name>
+    <x>32</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Save (s)</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>CRYO SaveInterval</name>
+    <x>100</x>
+    <y>106</y>
+    <width>70</width>
+    <height>28</height>
+    <pv_name>ca://$(CRYO):SaveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Effective</name>
+    <x>180</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Effective</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>CRYO EffectiveInterval</name>
+    <x>252</x>
+    <y>106</y>
+    <width>65</width>
+    <height>28</height>
+    <pv_name>ca://$(CRYO):EffectiveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>350</x>
+    <y>76</y>
+    <width>310</width>
+    <height>66</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Microwave</name>
+    <x>362</x>
+    <y>79</y>
+    <width>100</width>
+    <height>28</height>
+    <text>Microwave</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="14.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Save (s)</name>
+    <x>362</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Save (s)</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>MICROWAVE SaveInterval</name>
+    <x>430</x>
+    <y>106</y>
+    <width>70</width>
+    <height>28</height>
+    <pv_name>ca://$(MICROWAVE):SaveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Effective</name>
+    <x>510</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Effective</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MICROWAVE EffectiveInterval</name>
+    <x>582</x>
+    <y>106</y>
+    <width>65</width>
+    <height>28</height>
+    <pv_name>ca://$(MICROWAVE):EffectiveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>680</x>
+    <y>76</y>
+    <width>310</width>
+    <height>66</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Magnet</name>
+    <x>692</x>
+    <y>79</y>
+    <width>100</width>
+    <height>28</height>
+    <text>Magnet</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="14.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Save (s)</name>
+    <x>692</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Save (s)</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>MAGNET SaveInterval</name>
+    <x>760</x>
+    <y>106</y>
+    <width>70</width>
+    <height>28</height>
+    <pv_name>ca://$(MAGNET):SaveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Effective</name>
+    <x>840</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Effective</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MAGNET EffectiveInterval</name>
+    <x>912</x>
+    <y>106</y>
+    <width>65</width>
+    <height>28</height>
+    <pv_name>ca://$(MAGNET):EffectiveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>1010</x>
+    <y>76</y>
+    <width>310</width>
+    <height>66</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Ssrf</name>
+    <x>1022</x>
+    <y>79</y>
+    <width>100</width>
+    <height>28</height>
+    <text>Ssrf</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="14.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Save (s)</name>
+    <x>1022</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Save (s)</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>SSRF SaveInterval</name>
+    <x>1090</x>
+    <y>106</y>
+    <width>70</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):SaveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Effective</name>
+    <x>1170</x>
+    <y>108</y>
+    <width>65</width>
+    <height>28</height>
+    <text>Effective</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>SSRF EffectiveInterval</name>
+    <x>1242</x>
+    <y>106</y>
+    <width>65</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):EffectiveInterval</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>20</x>
+    <y>160</y>
+    <width>640</width>
+    <height>310</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Cryo saved history</name>
+    <x>32</x>
+    <y>166</y>
+    <width>610</width>
+    <height>28</height>
+    <text>Cryo saved history</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="15.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>CRYO HistoryPV</name>
+    <x>32</x>
+    <y>200</y>
+    <width>616</width>
+    <height>28</height>
+    <pv_name>ca://$(CRYO):HistoryPV</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <items_from_pv>false</items_from_pv>
+    <editable>true</editable>
+    <items>
+      <item>UNH:GEN:CRYO:ALARM:Alarm_Count</item>
+      <item>UNH:GEN:CRYO:CELL:Cell_PI</item>
+      <item>UNH:GEN:CRYO:COLDBOARD:Coldboard_VI</item>
+      <item>UNH:GEN:CRYO:FIELD:Fringe_Field</item>
+      <item>UNH:GEN:CRYO:FIELD:Fringe_FieldT</item>
+      <item>UNH:GEN:CRYO:FLOW:LEFT:LPump_Raw</item>
+      <item>UNH:GEN:CRYO:FLOW:LEFT:LPump_SLM</item>
+      <item>UNH:GEN:CRYO:FLOW:RIGHT:RPump_Raw</item>
+      <item>UNH:GEN:CRYO:FLOW:RIGHT:RPump_SLM</item>
+      <item>UNH:GEN:CRYO:FLOW:SEP:SepFlow_Raw</item>
+      <item>UNH:GEN:CRYO:FLOW:SEP:SepFlow_SLM</item>
+      <item>UNH:GEN:CRYO:ION:Ion_PI</item>
+      <item>UNH:GEN:CRYO:ION:Ion_Raw</item>
+      <item>UNH:GEN:CRYO:ION:PUMP:Ion_PI</item>
+      <item>UNH:GEN:CRYO:ION:PUMP:Ion_Raw</item>
+      <item>UNH:GEN:CRYO:VAC:LOW:Mano_PI</item>
+      <item>UNH:GEN:CRYO:VAC:LOW:Mano_Raw</item>
+      <item>UNH:GEN:CRYO:VAC:LOW:Mano_VapPhase</item>
+      <item>UNH:GEN:CRYO:VAC:LOW:Mano_VapT</item>
+      <item>UNH:GEN:CRYO:VAC:OVC_PI</item>
+      <item>UNH:GEN:CRYO:VAC:Pump_PI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:LHE:Fridge_LI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:LHE:Fridge_Raw</item>
+      <item>UNH:GEN:CRYO:MAG:LHE:Magnet_LI</item>
+      <item>UNH:GEN:CRYO:MAG:LHE:Magnet_Raw</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F1_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F1_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F2_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F2_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F3_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F3_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F4_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F4_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F5_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F5_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F6_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F6_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F7_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F7_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F8_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F8_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F9_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F9_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F10_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F10_TI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F11_RI</item>
+      <item>UNH:GEN:CRYO:FRIDGE:F11_TI</item>
+      <item>UNH:GEN:CRYO:MAG:M1_RI</item>
+      <item>UNH:GEN:CRYO:MAG:M1_TI</item>
+      <item>UNH:GEN:CRYO:MAG:M2_RI</item>
+      <item>UNH:GEN:CRYO:MAG:M2_TI</item>
+      <item>UNH:GEN:CRYO:MAG:M3_RI</item>
+      <item>UNH:GEN:CRYO:MAG:M3_TI</item>
+      <item>UNH:GEN:CRYO:MAG:M4_RI</item>
+      <item>UNH:GEN:CRYO:MAG:M4_TI</item>
+      <item>UNH:GEN:CRYO:MAG:M5_RI</item>
+      <item>UNH:GEN:CRYO:MAG:M5_TI</item>
+      <item>UNH:GEN:CRYO:MAG:T1_RI</item>
+      <item>UNH:GEN:CRYO:MAG:T1_TI</item>
+      <item>UNH:GEN:CRYO:MAG:T3_RI</item>
+      <item>UNH:GEN:CRYO:MAG:T3_TI</item>
+    </items>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Hours</name>
+    <x>32</x>
+    <y>236</y>
+    <width>55</width>
+    <height>28</height>
+    <text>Hours</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>CRYO HistoryHours</name>
+    <x>88</x>
+    <y>234</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(CRYO):HistoryHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>End: hours ago</name>
+    <x>178</x>
+    <y>236</y>
+    <width>110</width>
+    <height>28</height>
+    <text>End: hours ago</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>CRYO HistoryOffsetHours</name>
+    <x>294</x>
+    <y>234</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(CRYO):HistoryOffsetHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>CRYO Load history</name>
+    <x>529</x>
+    <y>234</y>
+    <width>115</width>
+    <height>28</height>
+    <text>Load history</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <actions>
+      <action type="write_pv">
+        <pv_name>ca://$(CRYO):HistoryLoad</pv_name>
+        <value>1</value>
+        <description>Load history</description>
+      </action>
+    </actions>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>CRYO HistoryStatus</name>
+    <x>32</x>
+    <y>268</y>
+    <width>616</width>
+    <height>24</height>
+    <pv_name>ca://$(CRYO):HistoryStatus</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="xyplot" version="3.0.0">
+    <name>Cryo</name>
+    <x>30</x>
+    <y>297</y>
+    <width>620</width>
+    <height>135</height>
+    <title>Cryo</title>
+    <show_toolbar>true</show_toolbar>
+    <x_axis>
+      <title>Hours relative to window end</title>
+      <autoscale>true</autoscale>
+      <show_grid>true</show_grid>
+      <visible>true</visible>
+      <title_font>
+        <font family="Liberation Sans" style="REGULAR" size="11.0" />
+      </title_font>
+      <scale_font>
+        <font family="Liberation Sans" style="REGULAR" size="10.0" />
+      </scale_font>
+    </x_axis>
+    <y_axes>
+      <y_axis>
+        <title>Recorded value</title>
+        <autoscale>true</autoscale>
+        <show_grid>true</show_grid>
+        <visible>true</visible>
+        <title_font>
+          <font family="Liberation Sans" style="REGULAR" size="11.0" />
+        </title_font>
+        <scale_font>
+          <font family="Liberation Sans" style="REGULAR" size="10.0" />
+        </scale_font>
+      </y_axis>
+    </y_axes>
+    <traces>
+      <trace>
+        <name>Cryo</name>
+        <x_pv>ca://$(CRYO):HistoryX</x_pv>
+        <y_pv>ca://$(CRYO):HistoryY</y_pv>
+        <axis>0</axis>
+        <trace_type>0</trace_type>
+        <line_width>1</line_width>
+        <point_type>2</point_type>
+        <point_size>2</point_size>
+      </trace>
+    </traces>
+    <show_legend>false</show_legend>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>UTC</name>
+    <x>32</x>
+    <y>438</y>
+    <width>35</width>
+    <height>28</height>
+    <text>UTC</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>CRYO HistoryStartUTC</name>
+    <x>68</x>
+    <y>436</y>
+    <width>267</width>
+    <height>24</height>
+    <pv_name>ca://$(CRYO):HistoryStartUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>CRYO HistoryEndUTC</name>
+    <x>351</x>
+    <y>436</y>
+    <width>294</width>
+    <height>24</height>
+    <pv_name>ca://$(CRYO):HistoryEndUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>680</x>
+    <y>160</y>
+    <width>640</width>
+    <height>310</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Microwave saved history</name>
+    <x>692</x>
+    <y>166</y>
+    <width>610</width>
+    <height>28</height>
+    <text>Microwave saved history</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="15.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>MICROWAVE HistoryPV</name>
+    <x>692</x>
+    <y>200</y>
+    <width>616</width>
+    <height>28</height>
+    <pv_name>ca://$(MICROWAVE):HistoryPV</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <items_from_pv>false</items_from_pv>
+    <editable>true</editable>
+    <items>
+      <item>UNH:GEN:MW:PS:VMEAS</item>
+      <item>UNH:GEN:MW:SCOPE:SIG_VI</item>
+      <item>UNH:GEN:MW:SRC:MW_OutFI</item>
+      <item>UNH:GEN:MW:SRC:MW_PWRI</item>
+      <item>UNH:GEN:MW:SRC:MW_RF_RBV</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepActive</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepBidirectional</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepDirection</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepEndI</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepRepeat</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepStartI</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepStepI</item>
+      <item>UNH:GEN:MW:SRC:MW_SweepTimeI</item>
+      <item>UNH:GEN:MW:SUP:SweepDwell</item>
+      <item>UNH:GEN:MW:SUP:SweepStep</item>
+      <item>UNH:GEN:MW:SUP:SweepStart</item>
+      <item>UNH:GEN:MW:SUP:SweepStop</item>
+    </items>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Hours</name>
+    <x>692</x>
+    <y>236</y>
+    <width>55</width>
+    <height>28</height>
+    <text>Hours</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>MICROWAVE HistoryHours</name>
+    <x>748</x>
+    <y>234</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(MICROWAVE):HistoryHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>End: hours ago</name>
+    <x>838</x>
+    <y>236</y>
+    <width>110</width>
+    <height>28</height>
+    <text>End: hours ago</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>MICROWAVE HistoryOffsetHours</name>
+    <x>954</x>
+    <y>234</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(MICROWAVE):HistoryOffsetHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>MICROWAVE Load history</name>
+    <x>1189</x>
+    <y>234</y>
+    <width>115</width>
+    <height>28</height>
+    <text>Load history</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <actions>
+      <action type="write_pv">
+        <pv_name>ca://$(MICROWAVE):HistoryLoad</pv_name>
+        <value>1</value>
+        <description>Load history</description>
+      </action>
+    </actions>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MICROWAVE HistoryStatus</name>
+    <x>692</x>
+    <y>268</y>
+    <width>616</width>
+    <height>24</height>
+    <pv_name>ca://$(MICROWAVE):HistoryStatus</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="xyplot" version="3.0.0">
+    <name>Microwave</name>
+    <x>690</x>
+    <y>297</y>
+    <width>620</width>
+    <height>135</height>
+    <title>Microwave</title>
+    <show_toolbar>true</show_toolbar>
+    <x_axis>
+      <title>Hours relative to window end</title>
+      <autoscale>true</autoscale>
+      <show_grid>true</show_grid>
+      <visible>true</visible>
+      <title_font>
+        <font family="Liberation Sans" style="REGULAR" size="11.0" />
+      </title_font>
+      <scale_font>
+        <font family="Liberation Sans" style="REGULAR" size="10.0" />
+      </scale_font>
+    </x_axis>
+    <y_axes>
+      <y_axis>
+        <title>Recorded value</title>
+        <autoscale>true</autoscale>
+        <show_grid>true</show_grid>
+        <visible>true</visible>
+        <title_font>
+          <font family="Liberation Sans" style="REGULAR" size="11.0" />
+        </title_font>
+        <scale_font>
+          <font family="Liberation Sans" style="REGULAR" size="10.0" />
+        </scale_font>
+      </y_axis>
+    </y_axes>
+    <traces>
+      <trace>
+        <name>Microwave</name>
+        <x_pv>ca://$(MICROWAVE):HistoryX</x_pv>
+        <y_pv>ca://$(MICROWAVE):HistoryY</y_pv>
+        <axis>0</axis>
+        <trace_type>0</trace_type>
+        <line_width>1</line_width>
+        <point_type>2</point_type>
+        <point_size>2</point_size>
+      </trace>
+    </traces>
+    <show_legend>false</show_legend>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>UTC</name>
+    <x>692</x>
+    <y>438</y>
+    <width>35</width>
+    <height>28</height>
+    <text>UTC</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MICROWAVE HistoryStartUTC</name>
+    <x>728</x>
+    <y>436</y>
+    <width>267</width>
+    <height>24</height>
+    <pv_name>ca://$(MICROWAVE):HistoryStartUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MICROWAVE HistoryEndUTC</name>
+    <x>1011</x>
+    <y>436</y>
+    <width>294</width>
+    <height>24</height>
+    <pv_name>ca://$(MICROWAVE):HistoryEndUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>20</x>
+    <y>486</y>
+    <width>640</width>
+    <height>310</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Magnet saved history</name>
+    <x>32</x>
+    <y>492</y>
+    <width>610</width>
+    <height>28</height>
+    <text>Magnet saved history</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="15.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>MAGNET HistoryPV</name>
+    <x>32</x>
+    <y>526</y>
+    <width>616</width>
+    <height>28</height>
+    <pv_name>ca://$(MAGNET):HistoryPV</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <items_from_pv>false</items_from_pv>
+    <editable>true</editable>
+    <items>
+      <item>UNH:GEN:MAG:MAGNET_CURRENT</item>
+      <item>UNH:GEN:MAG:CURRENT_MEAS</item>
+      <item>UNH:GEN:MAG:PERSISTENT_CURRENT</item>
+      <item>UNH:GEN:MAG:FIELD</item>
+      <item>UNH:GEN:MAG:FIELD_SOURCE</item>
+      <item>UNH:GEN:MAG:HEATER_ON</item>
+      <item>UNH:GEN:MAG:VOLTAGE</item>
+      <item>UNH:GEN:MAG:INDUCTANCE</item>
+      <item>UNH:GEN:MAG:LEAD_RES</item>
+    </items>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Hours</name>
+    <x>32</x>
+    <y>562</y>
+    <width>55</width>
+    <height>28</height>
+    <text>Hours</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>MAGNET HistoryHours</name>
+    <x>88</x>
+    <y>560</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(MAGNET):HistoryHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>End: hours ago</name>
+    <x>178</x>
+    <y>562</y>
+    <width>110</width>
+    <height>28</height>
+    <text>End: hours ago</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>MAGNET HistoryOffsetHours</name>
+    <x>294</x>
+    <y>560</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(MAGNET):HistoryOffsetHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>MAGNET Load history</name>
+    <x>529</x>
+    <y>560</y>
+    <width>115</width>
+    <height>28</height>
+    <text>Load history</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <actions>
+      <action type="write_pv">
+        <pv_name>ca://$(MAGNET):HistoryLoad</pv_name>
+        <value>1</value>
+        <description>Load history</description>
+      </action>
+    </actions>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MAGNET HistoryStatus</name>
+    <x>32</x>
+    <y>594</y>
+    <width>616</width>
+    <height>24</height>
+    <pv_name>ca://$(MAGNET):HistoryStatus</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="xyplot" version="3.0.0">
+    <name>Magnet</name>
+    <x>30</x>
+    <y>623</y>
+    <width>620</width>
+    <height>135</height>
+    <title>Magnet</title>
+    <show_toolbar>true</show_toolbar>
+    <x_axis>
+      <title>Hours relative to window end</title>
+      <autoscale>true</autoscale>
+      <show_grid>true</show_grid>
+      <visible>true</visible>
+      <title_font>
+        <font family="Liberation Sans" style="REGULAR" size="11.0" />
+      </title_font>
+      <scale_font>
+        <font family="Liberation Sans" style="REGULAR" size="10.0" />
+      </scale_font>
+    </x_axis>
+    <y_axes>
+      <y_axis>
+        <title>Recorded value</title>
+        <autoscale>true</autoscale>
+        <show_grid>true</show_grid>
+        <visible>true</visible>
+        <title_font>
+          <font family="Liberation Sans" style="REGULAR" size="11.0" />
+        </title_font>
+        <scale_font>
+          <font family="Liberation Sans" style="REGULAR" size="10.0" />
+        </scale_font>
+      </y_axis>
+    </y_axes>
+    <traces>
+      <trace>
+        <name>Magnet</name>
+        <x_pv>ca://$(MAGNET):HistoryX</x_pv>
+        <y_pv>ca://$(MAGNET):HistoryY</y_pv>
+        <axis>0</axis>
+        <trace_type>0</trace_type>
+        <line_width>1</line_width>
+        <point_type>2</point_type>
+        <point_size>2</point_size>
+      </trace>
+    </traces>
+    <show_legend>false</show_legend>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>UTC</name>
+    <x>32</x>
+    <y>764</y>
+    <width>35</width>
+    <height>28</height>
+    <text>UTC</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MAGNET HistoryStartUTC</name>
+    <x>68</x>
+    <y>762</y>
+    <width>267</width>
+    <height>24</height>
+    <pv_name>ca://$(MAGNET):HistoryStartUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>MAGNET HistoryEndUTC</name>
+    <x>351</x>
+    <y>762</y>
+    <width>294</width>
+    <height>24</height>
+    <pv_name>ca://$(MAGNET):HistoryEndUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>680</x>
+    <y>486</y>
+    <width>640</width>
+    <height>310</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Ssrf saved history</name>
+    <x>692</x>
+    <y>492</y>
+    <width>610</width>
+    <height>28</height>
+    <text>Ssrf saved history</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="15.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="combo" version="2.0.0">
+    <name>SSRF HistoryPV</name>
+    <x>692</x>
+    <y>526</y>
+    <width>616</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):HistoryPV</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <items_from_pv>false</items_from_pv>
+    <editable>true</editable>
+    <items>
+      <item>UNH:GEN:SSRF:GEN:FREQ_RBV</item>
+      <item>UNH:GEN:SSRF:GEN:LEVEL_RBV</item>
+      <item>UNH:GEN:SSRF:GEN:RF_RBV</item>
+      <item>UNH:GEN:SSRF:GEN:FM_RBV</item>
+      <item>UNH:GEN:SSRF:GEN:FM_DEV_RBV</item>
+      <item>UNH:GEN:SSRF:SEQ:CARRIER_MHZ</item>
+      <item>UNH:GEN:SSRF:SEQ:START_LEVEL_DBM</item>
+      <item>UNH:GEN:SSRF:SEQ:TARGET_LEVEL_DBM</item>
+      <item>UNH:GEN:SSRF:SEQ:FM_DEV_KHZ</item>
+      <item>UNH:GEN:SSRF:SEQ:FM_PERIOD_S</item>
+      <item>UNH:GEN:SSRF:SEQ:FM_REPEATS</item>
+      <item>UNH:GEN:SSRF:SEQ:VHIGH_V</item>
+      <item>UNH:GEN:SSRF:SEQ:VLOW_V</item>
+      <item>UNH:GEN:SSRF:SEQ:EXECUTION_STATE</item>
+      <item>UNH:GEN:SSRF:SEQ:EXECUTION_REASON</item>
+      <item>UNH:GEN:SSRF:SEQ:PREPARED_WAVEFORM_ID</item>
+      <item>UNH:GEN:SSRF:RECIPE:SESSION_ID</item>
+    </items>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Hours</name>
+    <x>692</x>
+    <y>562</y>
+    <width>55</width>
+    <height>28</height>
+    <text>Hours</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>SSRF HistoryHours</name>
+    <x>748</x>
+    <y>560</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):HistoryHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>End: hours ago</name>
+    <x>838</x>
+    <y>562</y>
+    <width>110</width>
+    <height>28</height>
+    <text>End: hours ago</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>SSRF HistoryOffsetHours</name>
+    <x>954</x>
+    <y>560</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):HistoryOffsetHours</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>SSRF Load history</name>
+    <x>1189</x>
+    <y>560</y>
+    <width>115</width>
+    <height>28</height>
+    <text>Load history</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <actions>
+      <action type="write_pv">
+        <pv_name>ca://$(SSRF):HistoryLoad</pv_name>
+        <value>1</value>
+        <description>Load history</description>
+      </action>
+    </actions>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>SSRF HistoryStatus</name>
+    <x>692</x>
+    <y>594</y>
+    <width>616</width>
+    <height>24</height>
+    <pv_name>ca://$(SSRF):HistoryStatus</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="xyplot" version="3.0.0">
+    <name>Ssrf</name>
+    <x>690</x>
+    <y>623</y>
+    <width>620</width>
+    <height>135</height>
+    <title>Ssrf</title>
+    <show_toolbar>true</show_toolbar>
+    <x_axis>
+      <title>Hours relative to window end</title>
+      <autoscale>true</autoscale>
+      <show_grid>true</show_grid>
+      <visible>true</visible>
+      <title_font>
+        <font family="Liberation Sans" style="REGULAR" size="11.0" />
+      </title_font>
+      <scale_font>
+        <font family="Liberation Sans" style="REGULAR" size="10.0" />
+      </scale_font>
+    </x_axis>
+    <y_axes>
+      <y_axis>
+        <title>Recorded value</title>
+        <autoscale>true</autoscale>
+        <show_grid>true</show_grid>
+        <visible>true</visible>
+        <title_font>
+          <font family="Liberation Sans" style="REGULAR" size="11.0" />
+        </title_font>
+        <scale_font>
+          <font family="Liberation Sans" style="REGULAR" size="10.0" />
+        </scale_font>
+      </y_axis>
+    </y_axes>
+    <traces>
+      <trace>
+        <name>Ssrf</name>
+        <x_pv>ca://$(SSRF):HistoryX</x_pv>
+        <y_pv>ca://$(SSRF):HistoryY</y_pv>
+        <axis>0</axis>
+        <trace_type>0</trace_type>
+        <line_width>1</line_width>
+        <point_type>2</point_type>
+        <point_size>2</point_size>
+      </trace>
+    </traces>
+    <show_legend>false</show_legend>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>UTC</name>
+    <x>692</x>
+    <y>764</y>
+    <width>35</width>
+    <height>28</height>
+    <text>UTC</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>SSRF HistoryStartUTC</name>
+    <x>728</x>
+    <y>762</y>
+    <width>267</width>
+    <height>24</height>
+    <pv_name>ca://$(SSRF):HistoryStartUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>SSRF HistoryEndUTC</name>
+    <x>1011</x>
+    <y>762</y>
+    <width>294</width>
+    <height>24</height>
+    <pv_name>ca://$(SSRF):HistoryEndUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="rectangle" version="2.0.0">
+    <name>Panel</name>
+    <x>20</x>
+    <y>822</y>
+    <width>1300</width>
+    <height>270</height>
+    <line_width>1</line_width>
+    <background_color>
+      <color red="255" green="255" blue="255" />
+    </background_color>
+    <line_color>
+      <color red="215" green="223" blue="233" />
+    </line_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>ssRF saved burn waveform</name>
+    <x>32</x>
+    <y>829</y>
+    <width>440</width>
+    <height>28</height>
+    <text>ssRF saved burn waveform</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="BOLD" size="16.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Burn index (0 = latest)</name>
+    <x>500</x>
+    <y>831</y>
+    <width>170</width>
+    <height>28</height>
+    <text>Burn index (0 = latest)</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textentry" version="3.0.0">
+    <name>SSRF BurnIndex</name>
+    <x>675</x>
+    <y>829</y>
+    <width>75</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):BurnIndex</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="action_button" version="3.0.0">
+    <name>SSRF Load burn</name>
+    <x>770</x>
+    <y>829</y>
+    <width>115</width>
+    <height>28</height>
+    <text>Load burn</text>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+    <actions>
+      <action type="write_pv">
+        <pv_name>ca://$(SSRF):BurnLoad</pv_name>
+        <value>1</value>
+        <description>Load burn</description>
+      </action>
+    </actions>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>SSRF BurnStatus</name>
+    <x>905</x>
+    <y>829</y>
+    <width>395</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):BurnStatus</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Burn ID</name>
+    <x>32</x>
+    <y>866</y>
+    <width>60</width>
+    <height>28</height>
+    <text>Burn ID</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>SSRF BurnID</name>
+    <x>96</x>
+    <y>864</y>
+    <width>450</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):BurnID</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>Started UTC</name>
+    <x>695</x>
+    <y>866</y>
+    <width>95</width>
+    <height>28</height>
+    <text>Started UTC</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="12.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+  <widget type="textupdate" version="2.0.0">
+    <name>SSRF BurnStartUTC</name>
+    <x>795</x>
+    <y>864</y>
+    <width>505</width>
+    <height>28</height>
+    <pv_name>ca://$(SSRF):BurnStartUTC</pv_name>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="13.0" />
+    </font>
+  </widget>
+  <widget type="xyplot" version="3.0.0">
+    <name>Saved burn waveform</name>
+    <x>32</x>
+    <y>900</y>
+    <width>1275</width>
+    <height>182</height>
+    <title>Saved burn waveform</title>
+    <show_toolbar>true</show_toolbar>
+    <x_axis>
+      <title>Time within saved waveform (s)</title>
+      <autoscale>true</autoscale>
+      <show_grid>true</show_grid>
+      <visible>true</visible>
+      <title_font>
+        <font family="Liberation Sans" style="REGULAR" size="11.0" />
+      </title_font>
+      <scale_font>
+        <font family="Liberation Sans" style="REGULAR" size="10.0" />
+      </scale_font>
+    </x_axis>
+    <y_axes>
+      <y_axis>
+        <title>Voltage (V)</title>
+        <autoscale>true</autoscale>
+        <show_grid>true</show_grid>
+        <visible>true</visible>
+        <title_font>
+          <font family="Liberation Sans" style="REGULAR" size="11.0" />
+        </title_font>
+        <scale_font>
+          <font family="Liberation Sans" style="REGULAR" size="10.0" />
+        </scale_font>
+      </y_axis>
+    </y_axes>
+    <traces>
+      <trace>
+        <name>Saved burn waveform</name>
+        <x_pv>ca://$(SSRF):BurnX</x_pv>
+        <y_pv>ca://$(SSRF):BurnY</y_pv>
+        <axis>0</axis>
+        <trace_type>0</trace_type>
+        <line_width>1</line_width>
+        <point_type>2</point_type>
+        <point_size>2</point_size>
+      </trace>
+    </traces>
+    <show_legend>false</show_legend>
+  </widget>
+  <widget type="label" version="2.0.0">
+    <name>History loads on request. All controls change recorder settings or saved-data views.</name>
+    <x>20</x>
+    <y>1093</y>
+    <width>1300</width>
+    <height>28</height>
+    <text>History loads on request. All controls change recorder settings or saved-data views.</text>
+    <transparent>true</transparent>
+    <font>
+      <font family="Liberation Sans" style="REGULAR" size="11.0" />
+    </font>
+    <foreground_color>
+      <color red="35" green="49" blue="67" />
+    </foreground_color>
+  </widget>
+</display>
