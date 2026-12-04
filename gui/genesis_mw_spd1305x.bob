@@ -942,7 +942,7 @@
     <y>808</y>
     <width>960</width>
     <height>34</height>
-    <text>IOC source ceilings are 5 V / 0.1 A. Protection defaults are 5.5 V / 0.2 A. Reconnect re-reads hardware state; commands are not queued while disconnected. Normal deployment remains read-only until hardware-write commissioning is explicitly enabled.</text>
+    <text>IOC source ceilings are 5 V / 0.1 A. Protection defaults are 7.0 V / 0.2 A. Reconnect re-reads hardware state; commands are not queued while disconnected. Normal deployment remains read-only until hardware-write commissioning is explicitly enabled.</text>
     <font>
       <font family="Liberation Sans" style="REGULAR" size="12.0" />
     </font>

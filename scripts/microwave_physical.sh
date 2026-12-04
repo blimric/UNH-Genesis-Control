@@ -108,7 +108,7 @@ async def main():
 
     await caput(
         f"{P}:OVP_CMD",
-        5.5,
+        7.0,
         wait=True,
         timeout=3,
     )
