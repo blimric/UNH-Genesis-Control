@@ -143,13 +143,12 @@ class SPD1000XController:
             raise ValueError("OCP default readback mismatch")
 
     def _validate_setpoints(self):
+        # Refuse, but never switch the output off here: on the UCA, output OFF
+        # is 0 V, which is NO attenuation (full microwave power). Polling puts
+        # out-of-range setpoints back within limits (restore_limits).
         voltage, current = self.effective_limits(self.max_voltage, self.max_current)
-        try:
-            _bounded("device voltage", self.voltage_setpoint(), 0, voltage)
-            _bounded("device current", self.current_setpoint(), 0, current)
-        except ValueError:
-            self._write("OUTPut CH1,OFF")
-            raise
+        _bounded("device voltage", self.voltage_setpoint(), 0, voltage)
+        _bounded("device current", self.current_setpoint(), 0, current)
 
     @staticmethod
     def _command_value(name, value, maximum):
@@ -181,7 +180,6 @@ class SPD1000XController:
                     raise ValueError("Set a source-code current limit before enabling output")
                 self._write("TIMEr CH1,OFF")
                 if self.status_word() & (1 << 6):
-                    self._write("OUTPut CH1,OFF")
                     raise ValueError("timer did not turn off")
                 self._validate_setpoints()
             state = "ON" if bool(enabled) else "OFF"
@@ -223,30 +221,66 @@ class SPD1000XController:
     def system_error(self) -> str:
         return self._query("SYSTem:ERRor?")
 
-    def read_all(self) -> dict[str, float | bool]:
+    def restore_limits(self, status: int, voltage_setpoint: float, current_setpoint: float) -> list[str]:
+        """Put the supply back within limits WITHOUT switching the output off.
+
+        The UCA attenuator reads 0 V as no attenuation, so output OFF means
+        full microwave power. If someone turns the front-panel knob above the
+        limit (or starts the timer), the setpoint goes back to the limit
+        (5.0 V = fully attenuated) and the output stays as it is.
+        Returns a short note for each correction made.
+        """
+        voltage, current = self.effective_limits(self.max_voltage, self.max_current)
+        notes = []
+        with self._lock:
+            if status & (1 << 6):
+                self._write("TIMEr CH1,OFF")
+                notes.append("timer on; turned off")
+            if not 0 <= voltage_setpoint <= voltage:
+                self.set_voltage(voltage)
+                notes.append(f"VSET {voltage_setpoint:.3f}>{voltage:.1f} V; set {voltage:.1f}")
+            if not 0 <= current_setpoint <= current:
+                self.set_current(current)
+                notes.append(f"ISET {current_setpoint:.3f}>{current:.2f} A; set {current:.2f}")
+        return notes
+
+    def read_all(self) -> dict[str, float | bool | str]:
         status = self.status_word()
-        values = {
+        voltage_setpoint = self.voltage_setpoint()
+        current_setpoint = self.current_setpoint()
+        voltage, current = self.effective_limits(self.max_voltage, self.max_current)
+        unsafe = (
+            not 0 <= voltage_setpoint <= voltage
+            or not 0 <= current_setpoint <= current
+            or bool(status & (1 << 6))
+        )
+        notes = []
+        if unsafe:
+            if not self.write_enabled:
+                # Read-only commissioning: report, never change the hardware.
+                _bounded("device voltage", voltage_setpoint, 0, voltage)
+                _bounded("device current", current_setpoint, 0, current)
+                raise ValueError("unexpected active timer")
+            notes = self.restore_limits(status, voltage_setpoint, current_setpoint)
+            status = self.status_word()
+            voltage_setpoint = self.voltage_setpoint()
+            current_setpoint = self.current_setpoint()
+            _bounded("device voltage after correction", voltage_setpoint, 0, voltage)
+            _bounded("device current after correction", current_setpoint, 0, current)
+            if status & (1 << 6):
+                raise ValueError("timer still on after correction")
+        return {
             "voltage": self.measure_voltage(),
             "current": self.measure_current(),
             "power": self.measure_power(),
-            "voltage_setpoint": self.voltage_setpoint(),
-            "current_setpoint": self.current_setpoint(),
+            "voltage_setpoint": voltage_setpoint,
+            "current_setpoint": current_setpoint,
             "output": self.output_enabled(status),
             "constant_current": self.constant_current(status),
             "ovp": self.ovp(),
             "ocp": self.ocp(),
+            "correction": "; ".join(notes),
         }
-        voltage, current = self.effective_limits(self.max_voltage, self.max_current)
-        try:
-            _bounded("device voltage", values["voltage_setpoint"], 0, voltage)
-            _bounded("device current", values["current_setpoint"], 0, current)
-            if status & (1 << 6):
-                raise ValueError("unexpected active timer")
-        except ValueError:
-            if self.write_enabled:
-                self.set_output(False)
-            raise
-        return values
 
     def write_and_settle(self, operation, value) -> None:
         with self._lock:

@@ -77,16 +77,91 @@ class Limits(unittest.TestCase):
         with patch.object(Controller, 'SAFETY_MAX_CURRENT', .1):
             c = Controller(self.s, command_delay=0)
             with self.assertRaises(ValueError): c.set_output(True)
-            self.assertFalse(self.s.output)
+            # Refused, and the output is left as it was (never switched off:
+            # on the UCA, off means no attenuation).
+            self.assertTrue(self.s.output)
             self.assertNotIn('OUTPut CH1,ON', self.s.commands)
+            self.assertNotIn('OUTPut CH1,OFF', self.s.commands)
             c.initialize_safe()
             c.set_voltage(5)
             c.set_current(.1)
             c.set_output(True)
             self.assertTrue(self.s.output)
-    def test_poll_shuts_off_unsafe_setpoints(self):
-        with self.assertRaises(ValueError): self.c.read_all()
-        self.assertFalse(self.s.output)
+    def test_poll_restores_limits_without_switching_off(self):
+        # UCA: output OFF = 0 V = no attenuation, so polling must never
+        # switch the output off; it puts the setpoints back within limits.
+        values = self.c.read_all()
+        self.assertTrue(self.s.output)
+        self.assertNotIn('OUTPut CH1,OFF', self.s.commands)
+        self.assertEqual((self.s.v, self.s.i, self.s.timer), (5.0, 0.0, False))
+        self.assertEqual((values['voltage_setpoint'], values['output']), (5.0, True))
+        self.assertIn('VSET 12.000>5.0 V; set 5.0', values['correction'])
+
+class UcaStaysAttenuated(unittest.TestCase):
+    """Knob turned up on the front panel: back to 5.0 V, output left on."""
+
+    def setUp(self):
+        self.s = Supply()
+        self.s.v, self.s.i, self.s.output, self.s.timer = 5.0, .05, True, False
+        self.c = Controller(self.s, max_voltage=5.0, max_current=.1, command_delay=0)
+
+    def test_clean_poll_writes_nothing(self):
+        values = self.c.read_all()
+        self.assertEqual(self.s.commands, [])
+        self.assertEqual(values['correction'], '')
+
+    def test_knob_above_limit_goes_back_to_five_volts(self):
+        self.s.v = 6.0
+        values = self.c.read_all()
+        self.assertEqual(self.s.commands, ['CH1:VOLTage 5.000'])
+        self.assertTrue(self.s.output)
+        self.assertEqual(values['voltage_setpoint'], 5.0)
+        self.assertEqual(values['correction'], 'VSET 6.000>5.0 V; set 5.0')
+
+    def test_current_above_limit_goes_back_to_limit(self):
+        self.s.i = 1.0
+        values = self.c.read_all()
+        self.assertEqual(self.s.commands, ['CH1:CURRent 0.100'])
+        self.assertTrue(self.s.output)
+        self.assertEqual(values['correction'], 'ISET 1.000>0.10 A; set 0.10')
+
+    def test_timer_is_stopped_but_output_left_on(self):
+        self.s.timer = True
+        values = self.c.read_all()
+        self.assertEqual(self.s.commands, ['TIMEr CH1,OFF'])
+        self.assertTrue(self.s.output)
+        self.assertEqual(values['correction'], 'timer on; turned off')
+
+    def test_failed_correction_reports_without_switching_off(self):
+        self.s.v = 6.0
+        original = self.s.write
+        self.s.write = lambda cmd: None if cmd.startswith('CH1:VOLTage') else original(cmd)
+        with self.assertRaisesRegex(ValueError, 'after correction'):
+            self.c.read_all()
+        self.assertTrue(self.s.output)
+        self.assertNotIn('OUTPut CH1,OFF', self.s.commands)
+
+    def test_refused_enable_never_switches_off(self):
+        self.s.v = 6.0
+        with self.assertRaises(ValueError):
+            self.c.set_output(True)
+        self.assertTrue(self.s.output)
+        self.assertNotIn('OUTPut CH1,OFF', self.s.commands)
+
+    def test_ioc_shows_the_correction_until_an_operator_command(self):
+        d = Device('TEST', {'channels': ['CH1'], 'ip': 'unused', 'command_delay': 0,
+                            'write_enabled': True, 'max_voltage': 5.0, 'max_current': .1})
+        d.t = self.c
+        self.s.v = 6.0
+        self.assertTrue(asyncio.run(d.do_reads()))
+        note = d.pvs['ERROR'].set.call_args[0][0]
+        self.assertRegex(note, r'^\d\d:\d\d VSET 6\.000>5\.0 V; set 5\.0$')
+        self.assertTrue(asyncio.run(d.do_reads()))  # clean poll keeps the note
+        self.assertEqual(d.pvs['ERROR'].set.call_args[0][0], note)
+        d.do_sets(4.0, 'TEST:VSET_CMD')               # operator acts: cleared
+        self.assertEqual(d.pvs['ERROR'].set.call_args[0][0], '')
+        self.assertEqual(self.s.v, 4.0)
+        self.assertTrue(self.s.output)
 
 class Recovery(unittest.TestCase):
     def setUp(self):

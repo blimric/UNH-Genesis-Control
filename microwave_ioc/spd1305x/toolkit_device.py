@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import logging
 import threading
+import time
 
 from softioc import alarm, builder
 
@@ -10,12 +12,17 @@ from genesis_common.upstream_base_device import BaseDevice
 
 from .controller import SPD1000XController, SocketSCPITransport
 
+log = logging.getLogger(__name__)
+
 
 class Device(BaseDevice):
     """Expose the SPD1305X through the Genesis EPICS PV interface."""
 
     def _create_pvs(self):
         self._io_lock = threading.RLock()
+        # Last automatic correction (e.g. knob turned above 5 V); stays in
+        # ERROR until an operator command succeeds.
+        self._notice = ""
 
         max_v, max_i = SPD1000XController.effective_limits(
             self.settings.get("max_voltage", 30.0),
@@ -204,6 +211,13 @@ class Device(BaseDevice):
                 self._disconnect()
                 self._set_comm(False, str(exc))
 
+    def _note_corrections(self, values) -> str:
+        note = values.get("correction", "")
+        if note:
+            self._notice = f"{time.strftime('%H:%M')} {note}"
+            log.warning("%s automatic correction: %s", self.device_name, note)
+        return self._notice
+
     def _set_comm(self, connected: bool, message: str = ""):
         self.pvs["COMM"].set(connected)
         self.pvs["ERROR"].set(message[:39])
@@ -234,8 +248,9 @@ class Device(BaseDevice):
 
     def read_outs(self):
         try:
-            self._apply_readings(self.t.read_all())
-            self._set_comm(True)
+            values = self.t.read_all()
+            self._apply_readings(values)
+            self._set_comm(True, self._note_corrections(values))
 
         except Exception as exc:
             self._set_comm(False, str(exc))
@@ -325,10 +340,10 @@ class Device(BaseDevice):
                     new_value,
                 )
 
-                self._apply_readings(
-                    self.t.read_all()
-                )
-                self._set_comm(True)
+                self._notice = ""
+                values = self.t.read_all()
+                self._apply_readings(values)
+                self._set_comm(True, self._note_corrections(values))
 
             except ValueError as exc:
                 # A rejected command is not a lost connection.
@@ -350,10 +365,9 @@ class Device(BaseDevice):
                 return self.t is not None
 
             try:
-                self._apply_readings(
-                    self.t.read_all()
-                )
-                self._set_comm(True)
+                values = self.t.read_all()
+                self._apply_readings(values)
+                self._set_comm(True, self._note_corrections(values))
                 return True
 
             except Exception as exc:
