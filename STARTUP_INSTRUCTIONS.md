@@ -142,7 +142,7 @@ screen -dmS genesis-phoebus bash -c "cd ~/UNH-Genesis-Control && java -jar ~/pho
 
 **8. Microwaves.** Last, and **you** answer its prompt. Plug the Vaunix USB
 into the microwave Pi first. The start checks the Vaunix shim, then sets the
-UCA to 5.0 V / 0.05 A / OVP 6.0 V / OCP 0.2 A. Then it asks you to type
+UCA to 5.0 V / 0.05 A / OVP 5.5 V / OCP 0.2 A. Then it asks you to type
 **READY** once the VDI-175T green light is on, the UCA is at 5 V, and the
 USB was connected after both.
 ```bash

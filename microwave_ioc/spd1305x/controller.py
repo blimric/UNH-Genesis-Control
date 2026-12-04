@@ -85,7 +85,7 @@ class SPD1000XController:
 
     # Default trip thresholds, also the maximum allowed protection PV values.
     # Reapplied while output is OFF on each startup/reconnect.
-    DEFAULT_OVP = 6.0
+    DEFAULT_OVP = 5.5
     DEFAULT_OCP = 0.200
 
     HARDWARE_MAX_VOLTAGE = 30.0

@@ -52,7 +52,7 @@ class Limits(unittest.TestCase):
     def test_reject_bad_values_without_writing(self):
         for operation, values in [(self.c.set_voltage, [5.00001, 30, -1, float('nan'), float('inf')]),
                                   (self.c.set_current, [.001, 5, -1, float('nan')]),
-                                  (self.c.set_ovp, [6.001]), (self.c.set_ocp, [.201])]:
+                                  (self.c.set_ovp, [5.501]), (self.c.set_ocp, [.201])]:
             for value in values:
                 with self.subTest(value=value):
                     with self.assertRaises(ValueError): operation(value)
@@ -202,20 +202,20 @@ class ProtectionDefaults(unittest.TestCase):
         supply = Supply()
         c = Controller(supply, command_delay=0)
         c.initialize_safe()
-        self.assertEqual((supply.ovp, supply.ocp), (6.0, .2))
+        self.assertEqual((supply.ovp, supply.ocp), (5.5, .2))
         self.assertFalse(supply.output)
         self.assertNotIn('OUTPut CH1,ON', supply.commands)
         c.set_voltage(5)
         c.set_current(.1)
         with self.assertRaises(ValueError): c.set_voltage(5.001)
         with self.assertRaises(ValueError): c.set_current(.101)
-        c.set_ovp(6.0)
+        c.set_ovp(5.5)
         c.set_ocp(.2)
 
     def test_defaults_independent_of_lower_output_configuration(self):
         c = Controller(Supply(), max_voltage=1, max_current=.01, command_delay=0)
         c.initialize_safe()
-        self.assertEqual(c.ovp(), 6.0)
+        self.assertEqual(c.ovp(), 5.5)
         self.assertEqual(c.ocp(), .2)
 
     def test_protection_record_bounds(self):
@@ -223,7 +223,7 @@ class ProtectionDefaults(unittest.TestCase):
         calls = {c.args[0]: c.kwargs for c in softioc.builder.aOut.call_args_list}
         self.assertEqual(calls['VSET_CMD']['DRVH'], 5.0)
         self.assertEqual(calls['ISET_CMD']['DRVH'], .1)
-        self.assertEqual(calls['OVP_CMD']['DRVH'], 6.0)
+        self.assertEqual(calls['OVP_CMD']['DRVH'], 5.5)
         self.assertEqual(calls['OCP_CMD']['DRVH'], .2)
 
     def test_ignored_protection_write_prevents_connection(self):
@@ -263,7 +263,7 @@ class ReadOnlyCommissioning(unittest.TestCase):
             lambda: controller.set_voltage(1.0),
             lambda: controller.set_current(0.05),
             lambda: controller.set_output(False),
-            lambda: controller.set_ovp(6.0),
+            lambda: controller.set_ovp(5.5),
             lambda: controller.set_ocp(0.2),
         ]
 
@@ -286,7 +286,7 @@ class ReadOnlyCommissioning(unittest.TestCase):
         supply.i = 0.05
         supply.output = False
         supply.timer = False
-        supply.ovp = 6.0
+        supply.ovp = 5.5
         supply.ocp = 0.2
         supply.commands.clear()
 
@@ -367,7 +367,7 @@ class ControlledWriteCommissioning(unittest.TestCase):
         supply.i = 0.05
         supply.output = False
         supply.timer = False
-        supply.ovp = 6.0
+        supply.ovp = 5.5
         supply.ocp = 0.2
         supply.commands.clear()
 
